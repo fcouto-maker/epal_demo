@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPAL — Centro de Monitorização de Clientes</title>
+<style>
+  :root {
+    --epal-blue-dark: #1B4B8A;
+    --epal-blue-mid:  #4A7FB5;
+    --epal-green:     #4A8C5C;
+    --epal-silver:    #B0BEC5;
+    --bg:             #f0f4f8;
+    --surface:        #ffffff;
+    --border:         #dde3ea;
+    --text:           #1a2535;
+    --muted:          #6b7a90;
+    --alert-red:      #c0392b;
+    --alert-yellow:   #e67e22;
+    --alert-green:    #27ae60;
+    --alert-blue:     #2980b9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; background:var(--bg); color:var(--text); }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--epal-blue-dark);
+    color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 60px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar .brand { display:flex; align-items:center; gap:14px; }
+  .topbar .brand-text { line-height:1.2; }
+  .topbar .brand-text .title { font-size:18px; font-weight:700; letter-spacing:.5px; }
+  .topbar .brand-text .sub { font-size:11px; opacity:.75; letter-spacing:.3px; }
+  .topbar .datetime { font-size:13px; opacity:.85; text-align:right; }
+  .topbar .datetime .date { font-size:11px; opacity:.7; }
+
+  /* ── LAYOUT ── */
+  .shell { display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh - 60px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background:#fff; border-right:1px solid var(--border);
+    display:flex; flex-direction:column;
+    padding-bottom:24px;
+  }
+  .sidebar-section { padding:16px 0 8px; }
+  .sidebar-section-title {
+    font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted); padding:0 20px 8px;
+  }
+  .sidebar-item {
+    display:flex; align-items:center; gap:10px;
+    padding:9px 20px; cursor:pointer; border-left:3px solid transparent;
+    transition:all .15s; color:var(--text); font-size:13.5px;
+  }
+  .sidebar-item:hover { background:#f0f4f8; }
+  .sidebar-item.active { border-left-color:var(--epal-blue-dark); background:#eaf0f8; color:var(--epal-blue-dark); font-weight:600; }
+  .sidebar-item .icon { width:18px; text-align:center; font-size:16px; }
+  .sidebar-badge {
+    margin-left:auto; background:var(--alert-red); color:#fff;
+    font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px;
+  }
+  .sidebar-badge.yellow { background:var(--alert-yellow); }
+  .sidebar-badge.blue { background:var(--alert-blue); }
+  .sidebar-divider { height:1px; background:var(--border); margin:4px 20px; }
+
+  /* ── MAIN ── */
+  .main { padding:24px; overflow-y:auto; }
+
+  /* ── PANELS ── */
+  .panel { display:none; }
+  .panel.active { display:block; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .kpi-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:18px 20px; display:flex; flex-direction:column; gap:6px;
+    border-top:4px solid var(--epal-blue-mid);
+  }
+  .kpi-card.red   { border-top-color:var(--alert-red); }
+  .kpi-card.yellow{ border-top-color:var(--alert-yellow); }
+  .kpi-card.green { border-top-color:var(--alert-green); }
+  .kpi-label { font-size:11px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+  .kpi-value { font-size:30px; font-weight:700; color:var(--epal-blue-dark); line-height:1; }
+  .kpi-value.red { color:var(--alert-red); }
+  .kpi-value.yellow { color:var(--alert-yellow); }
+  .kpi-value.green { color:var(--alert-green); }
+  .kpi-sub { font-size:12px; color:var(--muted); }
+
+  /* ── SECTION HEADER ── */
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .section-title { font-size:15px; font-weight:700; color:var(--epal-blue-dark); }
+  .section-title span { font-size:12px; font-weight:400; color:var(--muted); margin-left:8px; }
+
+  /* ── TWO COL ── */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+  .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; margin-bottom:24px; }
+
+  /* ── CARD ── */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .card-title { font-size:13px; font-weight:700; color:var(--epal-blue-dark); margin-bottom:14px; display:flex; align-items:center; gap:7px; }
+
+  /* ── ALERT LIST ── */
+  .alert-list { display:flex; flex-direction:column; gap:8px; }
+  .alert-item {
+    display:flex; align-items:flex-start; gap:12px;
+    padding:12px 14px; border-radius:8px; border:1px solid;
+  }
+  .alert-item.red    { background:#fdf2f1; border-color:#f5c6c2; }
+  .alert-item.yellow { background:#fdf8f0; border-color:#fad9b0; }
+  .alert-item.blue   { background:#f0f6fd; border-color:#b8d4f0; }
+  .alert-dot { width:9px; height:9px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+  .alert-dot.red    { background:var(--alert-red); }
+  .alert-dot.yellow { background:var(--alert-yellow); }
+  .alert-dot.blue   { background:var(--alert-blue); }
+  .alert-body { flex:1; }
+  .alert-cliente { font-weight:600; font-size:13px; }
+  .alert-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+  .alert-date { font-size:11px; color:var(--muted); white-space:nowrap; margin-top:2px; }
+
+  /* ── MAP ── */
+  .map-container { position:relative; width:100%; height:380px; background:#e8f0f8; border-radius:8px; overflow:hidden; }
+  .map-container svg { width:100%; height:100%; }
+
+  /* ── CONVERSATION LIST ── */
+  .conv-list { display:flex; flex-direction:column; gap:8px; }
+  .conv-item {
+    display:flex; align-items:center; gap:12px;
+    padding:11px 14px; border-radius:8px; background:#f8fafc; border:1px solid var(--border);
+    cursor:pointer; transition:background .15s;
+  }
+  .conv-item:hover { background:#eaf0f8; }
+  .conv-avatar {
+    width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700; color:#fff; flex-shrink:0;
+  }
+  .conv-body { flex:1; min-width:0; }
+  .conv-name { font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .conv-preview { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .conv-meta { text-align:right; flex-shrink:0; }
+  .conv-time { font-size:11px; color:var(--muted); }
+  .conv-badge { font-size:11px; font-weight:700; color:#fff; background:var(--epal-blue-mid); padding:2px 7px; border-radius:10px; margin-top:3px; display:inline-block; }
+
+  /* ── MINI CHART (SVG bar) ── */
+  .mini-chart { display:flex; align-items:flex-end; gap:4px; height:60px; }
+  .mini-bar { flex:1; border-radius:3px 3px 0 0; background:var(--epal-blue-mid); min-height:4px; transition:height .3s; }
+  .mini-bar.highlight { background:var(--epal-blue-dark); }
+  .mini-bar.alert { background:var(--alert-red); }
+  .mini-labels { display:flex; gap:4px; margin-top:4px; }
+  .mini-label { flex:1; text-align:center; font-size:10px; color:var(--muted); }
+
+  /* ── CLIENT TABLE ── */
+  .client-table { width:100%; border-collapse:collapse; }
+  .client-table th {
+    text-align:left; font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+    color:var(--muted); padding:8px 12px; border-bottom:2px solid var(--border); background:#f8fafc;
+  }
+  .client-table td { padding:11px 12px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:middle; }
+  .client-table tr:hover td { background:#f4f8fd; cursor:pointer; }
+  .client-table tr:last-child td { border-bottom:none; }
+  .estado-badge {
+    display:inline-block; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700;
+  }
+  .estado-badge.normal   { background:#e8f5e9; color:#27ae60; }
+  .estado-badge.alerta   { background:#fff3e0; color:#e67e22; }
+  .estado-badge.avaria   { background:#fdecea; color:#c0392b; }
+  .estado-badge.paga     { background:#e8f5e9; color:#27ae60; }
+  .estado-badge.pendente { background:#fff3e0; color:#e67e22; }
+  .estado-badge.em_atraso{ background:#fdecea; color:#c0392b; }
+  .estado-badge.suspensa { background:#f3e5f5; color:#8e24aa; }
+  .tipo-icon { font-size:16px; }
+
+  /* ── CLIENT DETAIL ── */
+  #client-detail { display:none; }
+  #client-detail.active { display:block; }
+  .detail-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .detail-back {
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+    color:var(--epal-blue-dark); font-weight:600; font-size:14px;
+  }
+  .detail-back:hover { text-decoration:underline; }
+  .detail-name { font-size:22px; font-weight:700; color:var(--epal-blue-dark); }
+  .detail-id { font-size:13px; color:var(--muted); margin-top:2px; }
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .info-row { display:flex; flex-direction:column; gap:3px; }
+  .info-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+  .info-value { font-size:14px; color:var(--text); }
+
+  /* ── FATURA MOCK ── */
+  .fatura-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+  }
+  .fatura-header {
+    background:var(--epal-blue-dark); color:#fff; padding:14px 20px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .fatura-header .fatura-num { font-size:13px; opacity:.8; }
+  .fatura-header .fatura-valor { font-size:24px; font-weight:700; }
+  .fatura-body { padding:20px; }
+  .fatura-line { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f0f0f0; font-size:13px; }
+  .fatura-line:last-child { border-bottom:none; }
+  .fatura-line.total { font-weight:700; font-size:15px; border-top:2px solid var(--border); border-bottom:none; padding-top:12px; margin-top:4px; }
+  .fatura-line .label { color:var(--muted); }
+  .fatura-line.total .label { color:var(--text); }
+
+  /* ── CONVO DETAIL ── */
+  .chat-bubble-wrap { display:flex; flex-direction:column; gap:12px; max-height:400px; overflow-y:auto; }
+  .chat-bubble { max-width:80%; padding:10px 14px; border-radius:14px; font-size:13px; line-height:1.5; }
+  .chat-bubble.user { background:var(--epal-blue-dark); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .chat-bubble.bot  { background:#f0f4f8; color:var(--text); align-self:flex-start; border-bottom-left-radius:4px; }
+  .chat-label { font-size:11px; color:var(--muted); margin-bottom:4px; }
+  .chat-label.right { text-align:right; }
+
+  /* ── STAT PILL ── */
+  .stat-pill { display:inline-flex; align-items:center; gap:5px; background:#eaf0f8; color:var(--epal-blue-dark); padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; margin:3px; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { height:8px; background:#e8ecf0; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .progress-fill { height:100%; border-radius:4px; background:var(--epal-blue-mid); }
+  .progress-fill.red { background:var(--alert-red); }
+  .progress-fill.yellow { background:var(--alert-yellow); }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:8px;
+    font-size:14px; color:var(--text); background:#fff; margin-bottom:16px;
+    outline:none;
+  }
+  .search-bar:focus { border-color:var(--epal-blue-mid); box-shadow:0 0 0 3px rgba(74,127,181,.15); }
+
+  /* ── IBM BADGE ── */
+  .ibm-badge {
+    background:var(--epal-blue-dark); color:#fff;
+    padding:3px 10px; border-radius:4px; font-size:11px; font-weight:700;
+    letter-spacing:.5px;
+  }
+
+  /* ── POWERED BY ── */
+  .powered-bar {
+    background:#fff; border-top:1px solid var(--border);
+    padding:8px 24px; display:flex; align-items:center; justify-content:flex-end; gap:8px;
+    font-size:11px; color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ TOP BAR ══════════ -->
+<div class="topbar">
+  <div class="brand">
+    <!-- EPAL logo SVG inline -->
+    <svg width="48" height="38" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- aqueduto -->
+      <rect x="22" y="8" width="60" height="4" rx="1" fill="#B0D0E8"/>
+      <rect x="34" y="4" width="4" height="8" rx="1" fill="#B0D0E8"/>
+      <rect x="50" y="2" width="6" height="10" rx="1" fill="#B0D0E8"/>
+      <rect x="66" y="4" width="4" height="8" rx="1" fill="#B0D0E8"/>
+      <path d="M24 12 Q32 20 40 18 Q50 14 60 18 Q70 22 80 18" stroke="#B0D0E8" stroke-width="3" fill="none"/>
+      <!-- onda azul -->
+      <path d="M10 50 Q35 35 60 48 Q85 61 110 48 Q110 68 85 65 Q60 68 35 55 Q20 60 10 68Z" fill="#4A7FB5" opacity=".9"/>
+      <!-- onda verde -->
+      <path d="M10 62 Q30 50 50 60 Q70 70 90 58 Q90 78 65 76 Q40 80 20 70Z" fill="#4A8C5C" opacity=".85"/>
+      <!-- arco prateado -->
+      <path d="M105 20 Q118 50 108 75" stroke="#B0BEC5" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text">
+      <div class="title">EPAL</div>
+      <div class="sub">Centro de Monitorização · Demonstração IBM</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span class="ibm-badge">Powered by IBM watsonx</span>
+    <div class="datetime">
+      <div id="clock">09:15</div>
+      <div class="date" id="datestr">seg, 1 dez 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SHELL ══════════ -->
+<div class="shell">
+
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Principal</div>
+      <div class="sidebar-item active" onclick="showPanel('overview')">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="sidebar-item" onclick="showPanel('clientes')">
+        <span class="icon">👤</span> Clientes
+        <span class="sidebar-badge blue">20</span>
+      </div>
+      <div class="sidebar-item" onclick="showPanel('conversas')">
+        <span class="icon">💬</span> Conversas
+        <span class="sidebar-badge blue">8</span>
+      </div>
+      <div class="sidebar-item" onclick="showPanel('alertas')">
+        <span class="icon">🔔</span> Alertas
+        <span class="sidebar-badge">6</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Operações</div>
+      <div class="sidebar-item" onclick="showPanel('reclamacoes')">
+        <span class="icon">📋</span> Reclamações
+        <span class="sidebar-badge yellow">2</span>
+      </div>
+      <div class="sidebar-item" onclick="showPanel('faturas')">
+        <span class="icon">🧾</span> Faturas
+      </div>
+      <div class="sidebar-item" onclick="showPanel('contadores')">
+        <span class="icon">🔧</span> Contadores
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Chatbot IA</div>
+      <div class="sidebar-item" onclick="showPanel('chatbot')">
+        <span class="icon">🤖</span> Assistente watsonx
+      </div>
+    </div>
+    <div style="margin-top:auto;padding:16px 20px;">
+      <div style="font-size:11px;color:var(--muted);line-height:1.6;">
+        <strong>Demonstração IBM × EPAL</strong><br>
+        Dados fictícios · Dezembro 2026<br>
+        <span style="color:var(--epal-green);">●</span> Sistema operacional
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- ════ OVERVIEW ════ -->
+    <div class="panel active" id="panel-overview">
+      <div class="section-header">
+        <div class="section-title">Dashboard de Monitorização <span>Atualizado há 2 minutos</span></div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Clientes Activos</div>
+          <div class="kpi-value">20</div>
+          <div class="kpi-sub">+1 novo este mês</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Alertas Activos</div>
+          <div class="kpi-value red">6</div>
+          <div class="kpi-sub">3 urgentes · 3 informativos</div>
+        </div>
+        <div class="kpi-card yellow">
+          <div class="kpi-label">Faturas Pendentes</div>
+          <div class="kpi-value yellow">4</div>
+          <div class="kpi-sub">1 em atraso (+15 dias)</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Conversas Hoje</div>
+          <div class="kpi-value green">8</div>
+          <div class="kpi-sub">↑ 60% vs ontem</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Mapa -->
+        <div class="card">
+          <div class="card-title">🗺️ Localização de Clientes — Lisboa</div>
+          <div class="map-container" id="map-svg-wrap">
+            <svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg" id="map-svg">
+              <!-- Background -->
+              <rect width="500" height="380" fill="#dce9f4"/>
+              <!-- Rio Tejo (simplified) -->
+              <path d="M0 310 Q100 295 200 305 Q300 315 400 300 Q450 295 500 290 L500 380 L0 380Z" fill="#b8d4e8" opacity=".8"/>
+              <text x="380" y="350" fill="#4A7FB5" font-size="12" font-family="sans-serif" opacity=".7">Rio Tejo</text>
+              <!-- Streets (simplified grid) -->
+              <line x1="50" y1="0"   x2="50"  y2="300" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="130" y1="0"  x2="130" y2="300" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="210" y1="0"  x2="210" y2="300" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="290" y1="0"  x2="290" y2="300" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="370" y1="0"  x2="370" y2="300" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="450" y1="0"  x2="450" y2="300" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="0" y1="50"   x2="500" y2="50"  stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="0" y1="110"  x2="500" y2="110" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="0" y1="170"  x2="500" y2="170" stroke="#c8d8e8" stroke-width="1"/>
+              <line x1="0" y1="230"  x2="500" y2="230" stroke="#c8d8e8" stroke-width="1"/>
+              <!-- Zone labels -->
+              <text x="8"   y="285" fill="#8aaccb" font-size="9" font-family="sans-serif">Belém</text>
+              <text x="90"  y="250" fill="#8aaccb" font-size="9" font-family="sans-serif">Santos</text>
+              <text x="175" y="285" fill="#8aaccb" font-size="9" font-family="sans-serif">Baixa</text>
+              <text x="250" y="145" fill="#8aaccb" font-size="9" font-family="sans-serif">Mouraria</text>
+              <text x="300" y="85"  fill="#8aaccb" font-size="9" font-family="sans-serif">Graça</text>
+              <text x="90"  y="80"  fill="#8aaccb" font-size="9" font-family="sans-serif">Av. Liberdade</text>
+              <text x="90"  y="40"  fill="#8aaccb" font-size="9" font-family="sans-serif">Entrecampos</text>
+              <text x="390" y="55"  fill="#8aaccb" font-size="9" font-family="sans-serif">Parque Nações</text>
+              <text x="85"  y="175" fill="#8aaccb" font-size="9" font-family="sans-serif">Chiado</text>
+              <!-- Client dots — normal (blue) -->
+              <!-- EP-001 Baixa -->   <circle cx="183" cy="260" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-001')" style="cursor:pointer"><title>EP-001 · Ana Margarida Ferreira</title></circle>
+              <!-- EP-002 Av Lib -->  <circle cx="115" cy="90"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-002')" style="cursor:pointer"><title>EP-002 · Carlos Rodrigues</title></circle>
+              <!-- EP-005 Belém -->   <circle cx="30"  cy="285" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-005')" style="cursor:pointer"><title>EP-005 · João Pedro Almeida</title></circle>
+              <!-- EP-006 Av Roma --> <circle cx="130" cy="45"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-006')" style="cursor:pointer"><title>EP-006 · Clínica São Lucas</title></circle>
+              <!-- EP-007 Graça -->   <circle cx="315" cy="90"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-007')" style="cursor:pointer"><title>EP-007 · Sofia Martins</title></circle>
+              <!-- EP-008 Chiado --> <circle cx="100" cy="175" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-008')" style="cursor:pointer"><title>EP-008 · Hotel Miradouro</title></circle>
+              <!-- EP-009 Morais --> <circle cx="345" cy="55"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-009')" style="cursor:pointer"><title>EP-009 · António Costa</title></circle>
+              <!-- EP-010 -->        <circle cx="335" cy="75"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-010')" style="cursor:pointer"><title>EP-010 · Fernanda Santos</title></circle>
+              <!-- EP-011 Santos --> <circle cx="88"  cy="235" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-011')" style="cursor:pointer"><title>EP-011 · Rui Neves</title></circle>
+              <!-- EP-012 Alm Reis--><circle cx="230" cy="115" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-012')" style="cursor:pointer"><title>EP-012 · Ginásio FitLife</title></circle>
+              <!-- EP-013 -->        <circle cx="390" cy="38"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-013')" style="cursor:pointer"><title>EP-013 · Beatriz Oliveira</title></circle>
+              <!-- EP-014 Entre -->  <circle cx="122" cy="30"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-014')" style="cursor:pointer"><title>EP-014 · Manuel Carvalho</title></circle>
+              <!-- EP-015 Escola --> <circle cx="280" cy="195" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-015')" style="cursor:pointer"><title>EP-015 · Escola D. Dinis</title></circle>
+              <!-- EP-016 -->        <circle cx="358" cy="68"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-016')" style="cursor:pointer"><title>EP-016 · Teresa Fonseca</title></circle>
+              <!-- EP-017 Praça Com--><circle cx="192" cy="275" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-017')" style="cursor:pointer"><title>EP-017 · Farmácia Central</title></circle>
+              <!-- EP-019 P.Nações--><circle cx="468" cy="45"  r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-019')" style="cursor:pointer"><title>EP-019 · Condomínio PNações</title></circle>
+              <!-- EP-020 -->        <circle cx="210" cy="135" r="8" fill="#1B4B8A" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-020')" style="cursor:pointer"><title>EP-020 · Isabel Monteiro</title></circle>
+              <!-- Alert dots (red) -->
+              <!-- EP-003 anomalia --><circle cx="175" cy="268" r="10" fill="#c0392b" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-003')" style="cursor:pointer"><title>EP-003 · Maria João Pinto ⚠ Consumo anómalo</title></circle>
+              <text x="175" cy="268" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold" y="272">!</text>
+              <!-- EP-004 atraso -->  <circle cx="168" cy="260" r="10" fill="#e67e22" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-004')" style="cursor:pointer"><title>EP-004 · Rest. O Tejo ⚠ Fatura em atraso</title></circle>
+              <text x="168" y="264" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">€</text>
+              <!-- EP-018 avaria -->  <circle cx="98"  cy="183" r="10" fill="#8e24aa" stroke="#fff" stroke-width="2" onclick="openClientFromMap('EP-018')" style="cursor:pointer"><title>EP-018 · Pedro Sousa ⚠ Contador em avaria</title></circle>
+              <text x="98" y="187" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">🔧</text>
+              <!-- Legend -->
+              <circle cx="12" cy="345" r="6" fill="#1B4B8A"/>
+              <text x="22" y="349" fill="#555" font-size="10" font-family="sans-serif">Normal</text>
+              <circle cx="72" cy="345" r="6" fill="#c0392b"/>
+              <text x="82" y="349" fill="#555" font-size="10" font-family="sans-serif">Alerta</text>
+              <circle cx="122" cy="345" r="6" fill="#e67e22"/>
+              <text x="132" y="349" fill="#555" font-size="10" font-family="sans-serif">Pendente</text>
+              <circle cx="192" cy="345" r="6" fill="#8e24aa"/>
+              <text x="202" y="349" fill="#555" font-size="10" font-family="sans-serif">Avaria</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Alertas recentes -->
+        <div class="card">
+          <div class="card-title">🔔 Alertas em Aberto</div>
+          <div class="alert-list">
+            <div class="alert-item red">
+              <div class="alert-dot red"></div>
+              <div class="alert-body">
+                <div class="alert-cliente">EP-003 · Maria João Pinto</div>
+                <div class="alert-desc">Consumo 3,8× acima da média — possível fuga interior</div>
+              </div>
+              <div class="alert-date">25 nov</div>
+            </div>
+            <div class="alert-item red">
+              <div class="alert-dot red"></div>
+              <div class="alert-body">
+                <div class="alert-cliente">EP-018 · Pedro Miguel Sousa</div>
+                <div class="alert-desc">Leitura zero — possível avaria no contador</div>
+              </div>
+              <div class="alert-date">20 nov</div>
+            </div>
+            <div class="alert-item yellow">
+              <div class="alert-dot yellow"></div>
+              <div class="alert-body">
+                <div class="alert-cliente">EP-004 · Restaurante O Tejo</div>
+                <div class="alert-desc">Fatura em atraso há 13 dias — risco de suspensão</div>
+              </div>
+              <div class="alert-date">28 nov</div>
+            </div>
+            <div class="alert-item yellow">
+              <div class="alert-dot yellow"></div>
+              <div class="alert-body">
+                <div class="alert-cliente">EP-002 · Carlos Rodrigues</div>
+                <div class="alert-desc">Fatura de novembro ainda não paga</div>
+              </div>
+              <div class="alert-date">28 nov</div>
+            </div>
+            <div class="alert-item yellow">
+              <div class="alert-dot yellow"></div>
+              <div class="alert-body">
+                <div class="alert-cliente">EP-011 · Rui Filipe Neves</div>
+                <div class="alert-desc">Fatura de novembro ainda não paga</div>
+              </div>
+              <div class="alert-date">29 nov</div>
+            </div>
+            <div class="alert-item blue">
+              <div class="alert-dot blue"></div>
+              <div class="alert-body">
+                <div class="alert-cliente">EP-015 · Escola D. Dinis</div>
+                <div class="alert-desc">Consumo de outubro 16% acima da média histórica</div>
+              </div>
+              <div class="alert-date">15 nov</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversas recentes -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-title">💬 Conversas Recentes com o Assistente IA</div>
+        <div class="conv-list" id="conv-list-overview"></div>
+      </div>
+
+      <!-- Consumo por tipo -->
+      <div class="three-col">
+        <div class="card">
+          <div class="card-title">📈 Distribuição por Tipo</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Doméstico</span><span>13 clientes</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Comercial</span><span>5 clientes</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Industrial/Hotel</span><span>1 cliente</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:5%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Público/Condomínio</span><span>1 cliente</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:5%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">💶 Estado de Cobrança</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--alert-green);">✔ Pagas</span><span>15</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--alert-green)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--alert-yellow);">⏳ Pendentes</span><span>4</span></div>
+              <div class="progress-bar"><div class="progress-fill yellow" style="width:20%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--alert-red);">❌ Em Atraso</span><span>1</span></div>
+              <div class="progress-bar"><div class="progress-fill red" style="width:5%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🤖 Chatbot — Tópicos</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+            <span class="stat-pill">💬 Consulta fatura ×3</span>
+            <span class="stat-pill">🔧 Registar avaria ×2</span>
+            <span class="stat-pill">📊 Ver consumo ×2</span>
+            <span class="stat-pill">📅 Agendar visita ×1</span>
+          </div>
+          <div style="margin-top:14px;font-size:12px;color:var(--muted);">
+            Tempo médio de resposta: <strong style="color:var(--text);">1,8 seg</strong><br>
+            Satisfação: <strong style="color:var(--alert-green);">92%</strong>
+          </div>
+        </div>
+      </div>
+    </div><!-- /overview -->
+
+
+    <!-- ════ CLIENTES ════ -->
+    <div class="panel" id="panel-clientes">
+      <div id="client-list-view">
+        <div class="section-header">
+          <div class="section-title">Clientes <span>20 registos</span></div>
+        </div>
+        <input class="search-bar" type="text" placeholder="🔍  Pesquisar por nome, NIF, morada ou nº contador…" oninput="filterClients(this.value)" id="client-search">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="client-table" id="client-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Nome / Entidade</th><th>Tipo</th><th>Contador</th>
+                <th>Consumo Nov</th><th>Fatura</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="client-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="client-detail">
+        <div class="detail-header">
+          <div class="detail-back" onclick="backToList()">← Voltar à lista</div>
+          <div id="detail-status-badge"></div>
+        </div>
+        <div id="detail-content"></div>
+      </div>
+    </div><!-- /clientes -->
+
+
+    <!-- ════ CONVERSAS ════ -->
+    <div class="panel" id="panel-conversas">
+      <div class="section-header">
+        <div class="section-title">Conversas com o Assistente IA <span>Hoje · 8 conversas</span></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">📋 Lista de Conversas</div>
+          <div class="conv-list" id="conv-list-full"></div>
+        </div>
+        <div class="card" id="conv-detail-card">
+          <div class="card-title">💬 Detalhe da Conversa</div>
+          <div id="conv-detail-body" style="color:var(--muted);font-size:13px;">Clique numa conversa para ver o detalhe.</div>
+        </div>
+      </div>
+    </div><!-- /conversas -->
+
+
+    <!-- ════ ALERTAS ════ -->
+    <div class="panel" id="panel-alertas">
+      <div class="section-header">
+        <div class="section-title">Alertas Ativos <span>6 alertas</span></div>
+      </div>
+      <div class="alert-list">
+        <div class="alert-item red" style="cursor:pointer" onclick="openClientFromMap('EP-003')">
+          <div class="alert-dot red"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">🔴 URGENTE · EP-003 · Maria João Pinto</div>
+            <div class="alert-desc">Consumo de 42,7 m³ — 3,8× acima da média (11,5 m³). Possível fuga na canalização interior. Reclamação RCL-2026-0341 em análise.</div>
+          </div>
+          <div class="alert-date">25 nov 2026</div>
+        </div>
+        <div class="alert-item red" style="cursor:pointer" onclick="openClientFromMap('EP-018')">
+          <div class="alert-dot red"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">🔴 URGENTE · EP-018 · Pedro Miguel Sousa</div>
+            <div class="alert-desc">Leitura zero em novembro. Contador Nº C-01889012 (SAPPEL). Visita técnica agendada. Reclamação RCL-2026-0298.</div>
+          </div>
+          <div class="alert-date">20 nov 2026</div>
+        </div>
+        <div class="alert-item red" style="cursor:pointer" onclick="openClientFromMap('EP-004')">
+          <div class="alert-dot red"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">🔴 RISCO CORTE · EP-004 · Restaurante O Tejo Lda</div>
+            <div class="alert-desc">Fatura 202611-004 no valor de 412,80€ em atraso há 13 dias (vencimento: 15 nov). Risco de suspensão do serviço.</div>
+          </div>
+          <div class="alert-date">28 nov 2026</div>
+        </div>
+        <div class="alert-item yellow" style="cursor:pointer" onclick="openClientFromMap('EP-002')">
+          <div class="alert-dot yellow"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">⚠️ EP-002 · Carlos Manuel Rodrigues</div>
+            <div class="alert-desc">Fatura de novembro no valor de 19,40€ por pagar. Vencimento: 1 dez 2026.</div>
+          </div>
+          <div class="alert-date">28 nov 2026</div>
+        </div>
+        <div class="alert-item yellow" style="cursor:pointer" onclick="openClientFromMap('EP-011')">
+          <div class="alert-dot yellow"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">⚠️ EP-011 · Rui Filipe Neves</div>
+            <div class="alert-desc">Fatura de novembro no valor de 24,30€ por pagar. Vencimento: 1 dez 2026.</div>
+          </div>
+          <div class="alert-date">29 nov 2026</div>
+        </div>
+        <div class="alert-item blue" style="cursor:pointer" onclick="openClientFromMap('EP-015')">
+          <div class="alert-dot blue"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">ℹ️ EP-015 · Escola Primária D. Dinis</div>
+            <div class="alert-desc">Consumo de outubro 16% acima da média histórica (145,8 vs 125,4 m³). Monitorizar.</div>
+          </div>
+          <div class="alert-date">15 nov 2026</div>
+        </div>
+      </div>
+    </div><!-- /alertas -->
+
+
+    <!-- ════ RECLAMAÇÕES ════ -->
+    <div class="panel" id="panel-reclamacoes">
+      <div class="section-header">
+        <div class="section-title">Reclamações <span>2 abertas</span></div>
+      </div>
+      <div class="alert-list">
+        <div class="alert-item red" style="cursor:pointer" onclick="openClientFromMap('EP-003')">
+          <div class="alert-dot red"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">RCL-2026-0341 · EP-003 · Maria João Pinto</div>
+            <div class="alert-desc">Suspeita de fuga na canalização interior. <strong>Estado: Em análise.</strong> Abertura: 26 nov 2026.</div>
+          </div>
+          <div class="alert-date">26 nov</div>
+        </div>
+        <div class="alert-item yellow" style="cursor:pointer" onclick="openClientFromMap('EP-018')">
+          <div class="alert-dot yellow"></div>
+          <div class="alert-body">
+            <div class="alert-cliente">RCL-2026-0298 · EP-018 · Pedro Miguel Sousa</div>
+            <div class="alert-desc">Contador sem leitura desde novembro. <strong>Estado: Visita agendada.</strong> Abertura: 21 nov 2026.</div>
+          </div>
+          <div class="alert-date">21 nov</div>
+        </div>
+      </div>
+    </div><!-- /reclamacoes -->
+
+
+    <!-- ════ FATURAS ════ -->
+    <div class="panel" id="panel-faturas">
+      <div class="section-header">
+        <div class="section-title">Faturas <span>Novembro 2026</span></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table class="client-table">
+          <thead><tr><th>Nº Fatura</th><th>Cliente</th><th>Emissão</th><th>Vencimento</th><th>Valor</th><th>Estado</th></tr></thead>
+          <tbody id="faturas-tbody"></tbody>
+        </table>
+      </div>
+    </div><!-- /faturas -->
+
+
+    <!-- ════ CONTADORES ════ -->
+    <div class="panel" id="panel-contadores">
+      <div class="section-header">
+        <div class="section-title">Contadores <span>20 instalados</span></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table class="client-table">
+          <thead><tr><th>Nº Contador</th><th>Cliente</th><th>Marca</th><th>Última Leitura</th><th>Consumo Nov</th><th>Estado</th></tr></thead>
+          <tbody id="contadores-tbody"></tbody>
+        </table>
+      </div>
+    </div><!-- /contadores -->
+
+
+    <!-- ════ CHATBOT ════ -->
+    <div class="panel" id="panel-chatbot">
+      <div class="section-header">
+        <div class="section-title">🤖 Assistente watsonx EPAL</div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">ℹ️ Como aceder ao Assistente</div>
+          <div style="font-size:14px;line-height:1.8;color:var(--text);">
+            <p>O assistente está disponível no <strong>watsonx Orchestrate</strong> e pode ser acedido por:</p>
+            <br>
+            <p><strong>1. Webchat (browser)</strong></p>
+            <p style="color:var(--muted);font-size:13px;">Aceda ao link fornecido pelo comercial IBM e abra numa aba separada do browser.</p>
+            <br>
+            <p><strong>2. WhatsApp</strong> <span style="font-size:12px;color:var(--epal-green);">(fase 2)</span></p>
+            <p style="color:var(--muted);font-size:13px;">Integração via Twilio — disponível na fase seguinte do projeto.</p>
+            <br>
+            <p><strong>3. App myAQUA</strong> <span style="font-size:12px;color:var(--epal-green);">(fase 3)</span></p>
+            <p style="color:var(--muted);font-size:13px;">Embebido na aplicação móvel EPAL existente.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">💡 Sugestões para testar</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+            <div class="alert-item blue" style="border-radius:8px;">
+              <div class="alert-dot blue"></div>
+              <div>"Qual é o meu consumo este mês?"</div>
+            </div>
+            <div class="alert-item blue" style="border-radius:8px;">
+              <div class="alert-dot blue"></div>
+              <div>"Tenho uma fuga de água, o que faço?"</div>
+            </div>
+            <div class="alert-item blue" style="border-radius:8px;">
+              <div class="alert-dot blue"></div>
+              <div>"Quando vence a minha próxima fatura?"</div>
+            </div>
+            <div class="alert-item blue" style="border-radius:8px;">
+              <div class="alert-dot blue"></div>
+              <div>"Há cortes de água previstos na minha zona?"</div>
+            </div>
+            <div class="alert-item blue" style="border-radius:8px;">
+              <div class="alert-dot blue"></div>
+              <div>"Quero agendar uma leitura do contador"</div>
+            </div>
+            <div class="alert-item blue" style="border-radius:8px;">
+              <div class="alert-dot blue"></div>
+              <div>"Como posso pagar a minha fatura?"</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /chatbot -->
+
+  </main>
+</div><!-- /shell -->
+
+<div class="powered-bar">
+  <span>Demonstração IBM × EPAL · Dados fictícios · Dezembro 2026</span>
+  <span style="color:var(--epal-blue-dark);font-weight:700;">IBM watsonx Orchestrate</span>
+</div>
+
+<script>
+// ═══ DATA ═══
+const CLIENTES = [
+  {id:"EP-001",nome:"Ana Margarida Ferreira",tipo:"Doméstico",contador:"C-00123456",consumo:12.4,fatura:{valor:28.60,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua Augusta, 142, 2.º Dto",localidade:"Lisboa",tarifa:"Doméstica Escalão 2",telefone:"912 345 678",email:"ana.ferreira@email.pt",historico:[11.2,10.9,12.1,13.4,14.2,11.8,12.4],alertas:[],reclamacoes:[]},
+  {id:"EP-002",nome:"Carlos Manuel Rodrigues",tipo:"Doméstico",contador:"C-00234567",consumo:8.2,fatura:{valor:19.40,estado:"pendente",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Avenida da Liberdade, 210, 4.º Esq",localidade:"Lisboa",tarifa:"Doméstica Escalão 1",telefone:"961 234 567",email:"carlos.rodrigues@gmail.com",historico:[8.0,8.3,8.1,9.2,8.7,8.5,8.2],alertas:["Fatura pendente"],reclamacoes:[]},
+  {id:"EP-003",nome:"Maria João Pinto",tipo:"Doméstico",contador:"C-00345678",consumo:42.7,fatura:{valor:98.40,estado:"pendente",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"alerta",morada:"Rua do Ouro, 55, 1.º",localidade:"Lisboa",tarifa:"Doméstica Escalão 2",telefone:"934 567 890",email:"mjoao.pinto@outlook.pt",historico:[11.0,11.5,12.0,11.8,10.9,11.2,42.7],alertas:["Consumo anómalo — possível fuga"],reclamacoes:["RCL-2026-0341 · Em análise"]},
+  {id:"EP-004",nome:"Restaurante O Tejo Lda",tipo:"Comercial",contador:"C-00456789",consumo:187.3,fatura:{valor:412.80,estado:"em_atraso",emissao:"2026-11-01",vencimento:"2026-11-15"},estado_contador:"normal",morada:"Rua dos Correeiros, 12",localidade:"Lisboa",tarifa:"Comercial",telefone:"213 456 789",email:"geral@restauranteotejo.pt",historico:[180.0,188.2,192.0,178.5,183.1,192.1,187.3],alertas:["Fatura em atraso 13 dias"],reclamacoes:[]},
+  {id:"EP-005",nome:"João Pedro Almeida",tipo:"Doméstico",contador:"C-00567890",consumo:7.8,fatura:{valor:18.50,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua de Belém, 78, R/C",localidade:"Belém",tarifa:"Doméstica Escalão 1",telefone:"926 789 012",email:"jpalmeida@sapo.pt",historico:[7.4,7.6,7.8,8.1,7.9,7.9,7.8],alertas:[],reclamacoes:[]},
+  {id:"EP-006",nome:"Clínica São Lucas Lda",tipo:"Comercial",contador:"C-00678901",consumo:94.2,fatura:{valor:208.60,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Avenida de Roma, 33",localidade:"Lisboa",tarifa:"Comercial",telefone:"217 890 123",email:"admin@clinicasaolucas.pt",historico:[90.1,93.4,95.2,91.0,92.8,91.8,94.2],alertas:[],reclamacoes:[]},
+  {id:"EP-007",nome:"Sofia Isabel Martins",tipo:"Doméstico",contador:"C-00789012",consumo:9.1,fatura:{valor:21.50,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua da Graça, 14, 3.º Dto",localidade:"Lisboa",tarifa:"Doméstica Escalão 1",telefone:"916 012 345",email:"sofia.martins@gmail.com",historico:[8.8,9.0,9.2,9.5,9.1,9.3,9.1],alertas:[],reclamacoes:[]},
+  {id:"EP-008",nome:"Hotel Miradouro Lda",tipo:"Industrial",contador:"C-00890123",consumo:520.4,fatura:{valor:1143.20,estado:"paga",emissao:"2026-11-01",vencimento:"2026-11-15"},estado_contador:"normal",morada:"Calçada do Combro, 5",localidade:"Lisboa",tarifa:"Industrial",telefone:"213 210 987",email:"operacoes@hotelmiradouro.pt",historico:[505.0,512.3,518.0,495.2,503.8,498.7,520.4],alertas:[],reclamacoes:[]},
+  {id:"EP-009",nome:"António José Costa",tipo:"Doméstico",contador:"C-00901234",consumo:15.6,fatura:{valor:36.10,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua Morais Soares, 88, 2.º Esq",localidade:"Lisboa",tarifa:"Doméstica Escalão 2",telefone:"968 901 234",email:"ajcosta@net.pt",historico:[14.8,15.1,15.4,16.2,15.8,14.9,15.6],alertas:[],reclamacoes:[]},
+  {id:"EP-010",nome:"Fernanda Lima Santos",tipo:"Doméstico",contador:"C-01012345",consumo:5.2,fatura:{valor:8.90,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua Actor Taborda, 22, 1.º Dto",localidade:"Lisboa",tarifa:"Tarifa Social",telefone:"937 890 123",email:"fernanda.santos@hotmail.com",historico:[5.0,5.2,5.5,5.3,5.1,5.4,5.2],alertas:[],reclamacoes:[]},
+  {id:"EP-011",nome:"Rui Filipe Neves",tipo:"Doméstico",contador:"C-01112345",consumo:10.3,fatura:{valor:24.30,estado:"pendente",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua de Santos-o-Velho, 31, 3.º",localidade:"Lisboa",tarifa:"Doméstica Escalão 1",telefone:"913 456 789",email:"rfneves@gmail.com",historico:[9.8,10.0,10.2,10.5,10.4,10.1,10.3],alertas:["Fatura pendente"],reclamacoes:[]},
+  {id:"EP-012",nome:"Ginásio FitLife Lda",tipo:"Comercial",contador:"C-01223456",consumo:68.9,fatura:{valor:152.40,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Avenida Almirante Reis, 120",localidade:"Lisboa",tarifa:"Comercial",telefone:"214 567 890",email:"info@fitlife.pt",historico:[68.0,70.5,72.3,69.8,71.0,71.2,68.9],alertas:[],reclamacoes:[]},
+  {id:"EP-013",nome:"Beatriz Conceição Oliveira",tipo:"Doméstico",contador:"C-01334567",consumo:8.7,fatura:{valor:20.60,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua Ilha do Príncipe, 7, R/C",localidade:"Lisboa",tarifa:"Doméstica Escalão 1",telefone:"962 345 678",email:"beatriz.oliveira@net.pt",historico:[8.5,8.7,8.9,9.1,8.8,8.9,8.7],alertas:[],reclamacoes:[]},
+  {id:"EP-014",nome:"Manuel Augusto Carvalho",tipo:"Doméstico",contador:"C-01445678",consumo:28.4,fatura:{valor:65.20,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua de Entrecampos, 44, 5.º Dto",localidade:"Lisboa",tarifa:"Doméstica Escalão 3",telefone:"915 678 901",email:"mcarvalho@empresa.pt",historico:[27.5,28.0,28.5,29.1,28.3,27.9,28.4],alertas:[],reclamacoes:[]},
+  {id:"EP-015",nome:"Escola Primária D. Dinis",tipo:"Público",contador:"C-01556789",consumo:145.8,fatura:{valor:320.80,estado:"pendente",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua das Escolas Gerais, 2",localidade:"Lisboa",tarifa:"Entidade Pública",telefone:"218 901 234",email:"admin@ebdinis.edu.pt",historico:[45.0,42.3,148.2,152.1,141.0,138.2,145.8],alertas:["Consumo acima da média"],reclamacoes:[]},
+  {id:"EP-016",nome:"Teresa Margarida Fonseca",tipo:"Doméstico",contador:"C-01667890",consumo:7.2,fatura:{valor:17.10,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua Actor Isidoro, 11, 2.º",localidade:"Lisboa",tarifa:"Doméstica Escalão 1",telefone:"964 123 456",email:"teresa.fonseca@hotmail.pt",historico:[6.9,7.0,7.1,7.3,7.2,7.0,7.2],alertas:[],reclamacoes:[]},
+  {id:"EP-017",nome:"Farmácia Central Lda",tipo:"Comercial",contador:"C-01778901",consumo:32.1,fatura:{valor:71.80,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Praça do Comércio, 8",localidade:"Lisboa",tarifa:"Comercial",telefone:"213 789 456",email:"farmaciacentral@saude.pt",historico:[31.5,32.0,32.4,31.9,32.2,31.8,32.1],alertas:[],reclamacoes:[]},
+  {id:"EP-018",nome:"Pedro Miguel Sousa",tipo:"Doméstico",contador:"C-01889012",consumo:0.0,fatura:{valor:0.00,estado:"suspensa",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"avaria",morada:"Rua da Boavista, 55, 4.º Dto",localidade:"Lisboa",tarifa:"Doméstica Escalão 2",telefone:"913 012 345",email:"pedro.sousa@sapo.pt",historico:[12.9,13.1,13.3,13.5,13.0,13.2,0.0],alertas:["Contador em avaria — leitura zero"],reclamacoes:["RCL-2026-0298 · Visita agendada"]},
+  {id:"EP-019",nome:"Condomínio Parque das Nações B2",tipo:"Condomínio",contador:"C-01990123",consumo:892.3,fatura:{valor:1962.80,estado:"paga",emissao:"2026-11-01",vencimento:"2026-11-15"},estado_contador:"normal",morada:"Avenida Dom João II, 44",localidade:"Parque das Nações",tarifa:"Condomínio",telefone:"218 456 789",email:"admin@condominiopn.pt",historico:[875.0,882.3,890.1,878.4,885.2,876.5,892.3],alertas:[],reclamacoes:[]},
+  {id:"EP-020",nome:"Isabel Cristina Monteiro",tipo:"Doméstico",contador:"C-02012345",consumo:6.8,fatura:{valor:16.20,estado:"paga",emissao:"2026-11-01",vencimento:"2026-12-01"},estado_contador:"normal",morada:"Rua do Telhal, 9, 1.º Esq",localidade:"Lisboa",tarifa:"Doméstica Escalão 1",telefone:"935 678 901",email:"icmonteiro@gmail.com",historico:[6.3,6.5,6.7,6.9,6.6,6.5,6.8],alertas:[],reclamacoes:[]}
+];
+
+const CONVERSAS = [
+  {id:1,cliente:"EP-003",nome:"Maria João Pinto",hora:"09:02",tema:"Consumo anómalo",preview:"Bom dia, reparei que a minha fatura deste mês está muito alta...",msgs:[{u:"Bom dia, reparei que a minha fatura deste mês está muito alta. Consumo de 42 m³ quando normalmente faço 11 m³. O que se passa?",b:"Bom dia, Sra. Maria João. Confirmei o seu registo e de facto detetámos um consumo de 42,7 m³ em novembro, face à sua média histórica de 11,5 m³. Isto representa um aumento de 272%. Recomendo verificar se existe alguma torneira ou autoclismo com fuga. Pretende que abra uma reclamação e agende uma visita técnica?",},
+  {u:"Sim, por favor, que se faça o mais rápido possível.",b:"Reclamação RCL-2026-0341 registada. A nossa equipa técnica entrará em contacto nas próximas 48 horas para agendar a visita. Recebe confirmação por email em mjoao.pinto@outlook.pt. Há mais alguma coisa em que possa ajudar?"}]},
+  {id:2,cliente:"EP-002",nome:"Carlos Rodrigues",hora:"09:18",tema:"Consulta fatura",preview:"Quero saber o valor da minha fatura de novembro...",msgs:[{u:"Quero saber o valor da minha fatura de novembro.",b:"Bom dia, Sr. Carlos. A sua fatura de novembro (nº 202611-002) foi emitida a 1 de novembro de 2026, no valor de 19,40€, referente a um consumo de 8,2 m³. O prazo de pagamento é até 1 de dezembro de 2026. Pode pagar por Multibanco (Entidade 20811), débito direto ou nos balcões EPAL. Precisa de mais informações?"},{u:"Pode enviar-me os detalhes de pagamento?",b:"Claro! Pagamento por Multibanco: Entidade 20811 · Referência 740230611 · Montante 19,40€. Ou aceda a epal.pt para pagamento online. Bom dia!"}]},
+  {id:3,cliente:"EP-008",nome:"Hotel Miradouro",hora:"09:35",tema:"Fatura",preview:"Necessito de uma segunda via da fatura de outubro...",msgs:[{u:"Necessito de uma segunda via da fatura de outubro para a nossa contabilidade.",b:"Bom dia. A fatura de outubro do Hotel Miradouro (nº 202610-008) foi emitida a 1 de outubro de 2026, no valor de 1.098,40€. Envio a segunda via para operacoes@hotelmiradouro.pt. Deseja também a de novembro (1.143,20€)?"},{u:"Sim, as duas por favor.",b:"Perfeito, as duas faturas foram enviadas por email. Pode também descarregá-las em epal.pt com o seu código de cliente C-008. Bom dia!"}]},
+  {id:4,cliente:"EP-005",nome:"João Pedro Almeida",hora:"10:12",tema:"Consumo",preview:"Qual foi o meu consumo nos últimos 6 meses?",msgs:[{u:"Qual foi o meu consumo nos últimos 6 meses?",b:"Bom dia, Sr. João Pedro. O seu histórico de consumo em m³: Maio 7,4 · Junho 7,6 · Julho 7,8 · Agosto 8,1 · Setembro 7,9 · Outubro 7,9 · Novembro 7,8. A sua média é de 7,8 m³/mês, muito estável e abaixo da média nacional (10,2 m³). Excelente eficiência hídrica!"}]},
+  {id:5,cliente:"EP-018",nome:"Pedro Sousa",hora:"10:44",tema:"Contador avaria",preview:"O meu contador parece estar avariado...",msgs:[{u:"Bom dia, o meu contador parece estar avariado, não regista qualquer leitura.",b:"Bom dia, Sr. Pedro Miguel. Já tínhamos detetado a anomalia no contador C-01889012 (leitura zero desde 20 de novembro). A reclamação RCL-2026-0298 está registada e uma visita técnica está agendada. Recebe contacto para confirmação de horário em 48h. A fatura de novembro ficará suspensa até resolução. Lamentamos o inconveniente."},{u:"Obrigado. Quando espero a visita?",b:"A equipa técnica entrará em contacto para confirmar o horário nas próximas 24 horas. A visita está prioritizada dado o tempo já decorrido. Pode acompanhar o estado da reclamação em epal.pt com o código RCL-2026-0298."}]},
+  {id:6,cliente:"EP-014",nome:"Manuel Carvalho",hora:"11:20",tema:"Agendar visita",preview:"Quero agendar uma leitura do contador...",msgs:[{u:"Quero agendar uma leitura do contador para o próximo mês.",b:"Bom dia, Sr. Manuel. A leitura regular do seu contador C-01445678 está prevista para 28 de dezembro de 2026 entre as 9h e as 13h. Prefere um horário específico ou confirma este? Pode também fazer a auto-leitura em epal.pt ou pela linha 800 201 101 (gratuita 24h)."}]},
+  {id:7,cliente:"EP-004",nome:"Rest. O Tejo",hora:"11:55",tema:"Fatura em atraso",preview:"Recebemos uma notificação de fatura em atraso...",msgs:[{u:"Recebemos uma notificação de fatura em atraso. Podemos regularizar?",b:"Bom dia. A vossa fatura nº 202611-004 no valor de 412,80€ venceu a 15 de novembro e está em atraso há 13 dias. Para evitar a suspensão do serviço, o pagamento deve ser efetuado até 5 de dezembro. MB: Entidade 20811 · Referência 456789004 · Montante 412,80€. Precisam de prorrogação? Posso encaminhar o pedido."},{u:"Sim, pedimos uma prorrogação até dia 10.",b:"Pedido de prorrogação de pagamento registado até 10 de dezembro de 2026. Será analisado pela nossa equipa de cobrança e receberão resposta por email em até 2 dias úteis. Referência do pedido: PRO-2026-0089."}]},
+  {id:8,cliente:"EP-019",nome:"Cond. P. Nações B2",hora:"14:30",tema:"Cortes programados",preview:"Há algum corte de água programado para esta semana?",msgs:[{u:"Há algum corte de água programado para esta semana na zona do Parque das Nações?",b:"Bom dia. De acordo com a informação disponível, não existem cortes programados no Parque das Nações esta semana (1 a 7 de dezembro de 2026). Em caso de interrupção imprevista, será notificado por SMS e email. Pode também verificar em epal.pt/avisos em tempo real. Há mais alguma questão?"}]}
+];
+
+// ═══ CLOCK ═══
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  const days=['dom','seg','ter','qua','qui','sex','sáb'];
+  const months=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  document.getElementById('datestr').textContent=days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();
+}
+updateClock(); setInterval(updateClock,10000);
+
+// ═══ PANELS ═══
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.currentTarget && event.currentTarget.classList.add('active');
+  // reset client detail
+  if(id==='clientes'){
+    document.getElementById('client-list-view').style.display='block';
+    document.getElementById('client-detail').style.display='none';
+    document.getElementById('client-detail').classList.remove('active');
+  }
+}
+
+// fix sidebar clicks
+document.querySelectorAll('.sidebar-item').forEach(el=>{
+  el.addEventListener('click',function(){
+    document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ═══ CLIENT TABLE ═══
+const MESES=['mai','jun','jul','ago','set','out','nov'];
+const TIPO_ICON={Doméstico:'🏠',Comercial:'🏪',Industrial:'🏭',Público:'🏫',Condomínio:'🏢'};
+function estadoBadge(e){return`<span class="estado-badge ${e}">${e.replace('_',' ')}</span>`;}
+function contBadge(e){const map={normal:'<span class="estado-badge normal">normal</span>',alerta:'<span class="estado-badge alerta">alerta</span>',avaria:'<span class="estado-badge avaria">avaria</span>'};return map[e]||e;}
+
+function renderClientTable(list){
+  const tb=document.getElementById('client-tbody');
+  tb.innerHTML=list.map(c=>`
+    <tr onclick="openClient('${c.id}')">
+      <td><strong>${c.id}</strong></td>
+      <td>${c.nome}</td>
+      <td><span class="tipo-icon">${TIPO_ICON[c.tipo]||'👤'}</span> ${c.tipo}</td>
+      <td style="font-size:12px;color:var(--muted)">${c.contador}</td>
+      <td><strong>${c.consumo} m³</strong></td>
+      <td>${c.fatura.valor.toFixed(2)}€ ${estadoBadge(c.fatura.estado)}</td>
+      <td>${contBadge(c.estado_contador)}</td>
+    </tr>`).join('');
+}
+renderClientTable(CLIENTES);
+
+function filterClients(q){
+  const low=q.toLowerCase();
+  renderClientTable(CLIENTES.filter(c=>c.nome.toLowerCase().includes(low)||c.id.toLowerCase().includes(low)||c.morada.toLowerCase().includes(low)||c.contador.toLowerCase().includes(low)));
+}
+
+// ═══ CLIENT DETAIL ═══
+function openClient(id){
+  const c=CLIENTES.find(x=>x.id===id);
+  if(!c)return;
+  document.getElementById('client-list-view').style.display='none';
+  const det=document.getElementById('client-detail');
+  det.style.display='block'; det.classList.add('active');
+
+  const maxH=Math.max(...c.historico);
+  const bars=c.historico.map((v,i)=>{
+    const h=Math.round((v/maxH)*56)+4;
+    const isLast=i===c.historico.length-1;
+    const isAlert=v>c.historico.slice(0,-1).reduce((a,b)=>a+b,0)/(c.historico.length-1)*1.5;
+    return`<div class="mini-bar ${isLast?'highlight':''} ${isAlert&&isLast?'alert':''}" style="height:${h}px"></div>`;
+  }).join('');
+  const labels=MESES.map(m=>`<div class="mini-label">${m}</div>`).join('');
+
+  const alertHtml=c.alertas.length?c.alertas.map(a=>`<div class="alert-item yellow"><div class="alert-dot yellow"></div><div>${a}</div></div>`).join(''):'<span style="color:var(--muted);font-size:13px;">Sem alertas activos</span>';
+  const reclHtml=c.reclamacoes.length?c.reclamacoes.map(r=>`<div class="alert-item red"><div class="alert-dot red"></div><div>${r}</div></div>`).join(''):'<span style="color:var(--muted);font-size:13px;">Sem reclamações</span>';
+
+  // fatura breakdown (approximate)
+  const base=c.fatura.valor*0.49;
+  const san=c.fatura.valor*0.30;
+  const res=c.fatura.valor*0.10;
+  const tax=c.fatura.valor*0.03;
+  const iva=c.fatura.valor*0.08;
+
+  document.getElementById('detail-status-badge').innerHTML=contBadge(c.estado_contador);
+  document.getElementById('detail-content').innerHTML=`
+    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:20px;">
+      <div class="detail-name">${c.nome}</div>
+      <div class="detail-id">${c.id} · ${c.tipo}</div>
+    </div>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">📋 Dados do Contrato</div>
+        <div class="info-grid">
+          <div class="info-row"><div class="info-label">Nº Contador</div><div class="info-value">${c.contador}</div></div>
+          <div class="info-row"><div class="info-label">Tarifa</div><div class="info-value">${c.tarifa}</div></div>
+          <div class="info-row"><div class="info-label">Morada</div><div class="info-value">${c.morada}, ${c.localidade}</div></div>
+          <div class="info-row"><div class="info-label">Email</div><div class="info-value">${c.email}</div></div>
+          <div class="info-row"><div class="info-label">Telefone</div><div class="info-value">${c.telefone}</div></div>
+          <div class="info-row"><div class="info-label">Consumo Nov</div><div class="info-value"><strong>${c.consumo} m³</strong></div></div>
+        </div>
+      </div>
+      <div class="fatura-card">
+        <div class="fatura-header">
+          <div><div style="font-weight:700;font-size:15px;">Fatura Novembro 2026</div><div class="fatura-num">Período: 2026.10.14 a 2026.11.12</div></div>
+          <div><div class="fatura-valor">${c.fatura.valor.toFixed(2)}€</div><div style="font-size:12px;opacity:.8;">Pagável até ${c.fatura.vencimento}</div></div>
+        </div>
+        <div class="fatura-body">
+          <div class="fatura-line"><span class="label">EPAL – Abastecimento de Água</span><span>${base.toFixed(2)}€</span></div>
+          <div class="fatura-line"><span class="label">CMLisboa – Saneamento</span><span>${san.toFixed(2)}€</span></div>
+          <div class="fatura-line"><span class="label">CMLisboa – Resíduos Urbanos</span><span>${res.toFixed(2)}€</span></div>
+          <div class="fatura-line"><span class="label">Taxas</span><span>${tax.toFixed(2)}€</span></div>
+          <div class="fatura-line"><span class="label">IVA (6%)</span><span>${iva.toFixed(2)}€</span></div>
+          <div class="fatura-line total"><span class="label">Total</span><span>${c.fatura.valor.toFixed(2)}€</span></div>
+          <div style="margin-top:12px;padding:10px;background:#f0f4f8;border-radius:6px;font-size:12px;color:var(--muted);">
+            <strong>Pagamento MB:</strong> Entidade 20811 · Ref. ${Math.floor(700000+Math.random()*99999)} · ${c.fatura.valor.toFixed(2)}€<br>
+            Estado: ${estadoBadge(c.fatura.estado)}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">📊 Consumo Histórico (m³)</div>
+        <div class="mini-chart">${bars}</div>
+        <div class="mini-labels">${labels}</div>
+        <div style="margin-top:12px;font-size:12px;color:var(--muted);">Consumo novembro: <strong style="color:var(--epal-blue-dark)">${c.consumo} m³</strong> · Média: <strong>${(c.historico.reduce((a,b)=>a+b,0)/c.historico.length).toFixed(1)} m³</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔔 Alertas e Reclamações</div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Alertas</div>
+          <div class="alert-list">${alertHtml}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Reclamações</div>
+          <div class="alert-list">${reclHtml}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openClientFromMap(id){
+  showPanel('clientes');
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item')[1].classList.add('active');
+  setTimeout(()=>openClient(id),50);
+}
+
+function backToList(){
+  document.getElementById('client-list-view').style.display='block';
+  document.getElementById('client-detail').style.display='none';
+  document.getElementById('client-detail').classList.remove('active');
+}
+
+// ═══ FATURAS TABLE ═══
+function renderFaturas(){
+  const tb=document.getElementById('faturas-tbody');
+  tb.innerHTML=CLIENTES.map((c,i)=>`
+    <tr>
+      <td style="font-size:12px;">202611-${String(i+1).padStart(3,'0')}</td>
+      <td>${c.nome} <span style="color:var(--muted);font-size:11px;">${c.id}</span></td>
+      <td>${c.fatura.emissao}</td>
+      <td>${c.fatura.vencimento}</td>
+      <td><strong>${c.fatura.valor.toFixed(2)}€</strong></td>
+      <td>${estadoBadge(c.fatura.estado)}</td>
+    </tr>`).join('');
+}
+renderFaturas();
+
+// ═══ CONTADORES TABLE ═══
+function renderContadores(){
+  const tb=document.getElementById('contadores-tbody');
+  tb.innerHTML=CLIENTES.map(c=>`
+    <tr>
+      <td style="font-size:12px;">${c.contador}</td>
+      <td>${c.nome}</td>
+      <td>SAPPEL</td>
+      <td>2026-11-28</td>
+      <td>${c.consumo} m³</td>
+      <td>${contBadge(c.estado_contador)}</td>
+    </tr>`).join('');
+}
+renderContadores();
+
+// ═══ CONVERSAS ═══
+const AVATAR_COLORS=['#1B4B8A','#4A7FB5','#4A8C5C','#8e24aa','#e67e22','#c0392b','#2980b9','#27ae60'];
+function convItemHTML(cv,i){
+  const initials=cv.nome.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  return`<div class="conv-item" onclick="openConv(${cv.id})">
+    <div class="conv-avatar" style="background:${AVATAR_COLORS[i%AVATAR_COLORS.length]}">${initials}</div>
+    <div class="conv-body">
+      <div class="conv-name">${cv.nome} <span style="font-size:11px;color:var(--muted);">${cv.cliente}</span></div>
+      <div class="conv-preview">${cv.preview}</div>
+    </div>
+    <div class="conv-meta">
+      <div class="conv-time">${cv.hora}</div>
+      <div class="conv-badge">${cv.tema}</div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('conv-list-overview').innerHTML=CONVERSAS.slice(0,5).map((cv,i)=>convItemHTML(cv,i)).join('');
+document.getElementById('conv-list-full').innerHTML=CONVERSAS.map((cv,i)=>convItemHTML(cv,i)).join('');
+
+function openConv(id){
+  const cv=CONVERSAS.find(x=>x.id===id);
+  if(!cv)return;
+  const bubbles=cv.msgs.map(m=>`
+    <div>
+      <div class="chat-label right">Cliente · ${cv.hora}</div>
+      <div class="chat-bubble user">${m.u}</div>
+    </div>
+    <div>
+      <div class="chat-label">🤖 Assistente watsonx EPAL</div>
+      <div class="chat-bubble bot">${m.b}</div>
+    </div>`).join('');
+  document.getElementById('conv-detail-body').innerHTML=`
+    <div style="margin-bottom:14px;">
+      <strong>${cv.nome}</strong> · <span style="color:var(--muted);">${cv.cliente}</span><br>
+      <span style="font-size:12px;color:var(--muted);">Hoje às ${cv.hora} · Tema: ${cv.tema}</span>
+    </div>
+    <div class="chat-bubble-wrap">${bubbles}</div>`;
+}
+</script>
+
+<!-- ═══ WATSONX ORCHESTRATE WEBCHAT WIDGET ═══ -->
+<script>
+  window.wxOConfiguration = {
+    orchestrationID: "0f5f46e55e024c9db6fde4a4bebb2d1d_39b5348f-fa46-4018-9506-957a31916cb1",
+    hostURL: "https://eu-de.watson-orchestrate.cloud.ibm.com",
+    rootElementID: "root",
+    showLauncher: true,
+    crn: "crn:v1:bluemix:public:watson-orchestrate:eu-de:a/0f5f46e55e024c9db6fde4a4bebb2d1d:39b5348f-fa46-4018-9506-957a31916cb1::",
+    deploymentPlatform: "ibmcloud",
+    chatOptions: {
+      agentId: "ae8e1055-a7ff-4ad3-a8b8-10d8cd5ae561"
+    }
+  };
+  setTimeout(function () {
+    var script = document.createElement('script');
+    script.src = window.wxOConfiguration.hostURL + '/wxochat/wxoLoader.js?embed=true';
+    script.addEventListener('load', function () { wxoLoader.init(); });
+    document.head.appendChild(script);
+  }, 0);
+</script>
+</body>
+</html>
