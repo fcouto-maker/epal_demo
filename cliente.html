@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPAL — Assistente Virtual</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: #f0f4f8;
+    color: #1a2535;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: #1B4B8A;
+    color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 64px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  .topbar .brand { display: flex; align-items: center; gap: 14px; }
+  .topbar .brand-text .title { font-size: 20px; font-weight: 700; letter-spacing: .5px; }
+  .topbar .brand-text .sub { font-size: 12px; opacity: .75; }
+  .topbar .nav-link {
+    color: rgba(255,255,255,0.75); font-size: 13px; text-decoration: none;
+    padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25);
+    transition: all .15s;
+  }
+  .topbar .nav-link:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #1B4B8A 0%, #2563a8 60%, #1a6b4a 100%);
+    color: #fff;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 12px; line-height: 1.2; }
+  .hero p { font-size: 17px; opacity: .85; max-width: 540px; margin: 0 auto 32px; line-height: 1.6; }
+  .hero-btn {
+    display: inline-block;
+    background: #fff; color: #1B4B8A;
+    font-weight: 700; font-size: 15px;
+    padding: 14px 32px; border-radius: 8px;
+    cursor: pointer; border: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+
+  /* ── FEATURES ── */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 24px;
+  }
+  .feature-card {
+    background: #fff;
+    border: 1px solid #dde3ea;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .feature-icon { font-size: 32px; margin-bottom: 10px; }
+  .feature-title { font-size: 14px; font-weight: 700; color: #1B4B8A; margin-bottom: 6px; }
+  .feature-desc { font-size: 13px; color: #6b7a90; line-height: 1.5; }
+
+  /* ── HOW TO ── */
+  .how-to {
+    background: #fff;
+    border-top: 1px solid #dde3ea;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .how-to h2 { font-size: 20px; font-weight: 700; color: #1B4B8A; margin-bottom: 28px; }
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 160px; }
+  .step-num {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #1B4B8A; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px;
+  }
+  .step-text { font-size: 13px; color: #6b7a90; text-align: center; line-height: 1.5; }
+  .step-arrow { font-size: 20px; color: #b0bec5; align-self: center; margin-top: -20px; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: auto;
+    background: #1B4B8A;
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 16px 24px;
+    font-size: 12px;
+  }
+  footer strong { color: #fff; }
+
+  /* ── CONTACTS ── */
+  .contacts {
+    max-width: 700px;
+    margin: 0 auto 40px;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .contact-card {
+    background: #fff;
+    border: 1px solid #dde3ea;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .contact-icon { font-size: 22px; }
+  .contact-label { font-size: 11px; color: #6b7a90; text-transform: uppercase; letter-spacing: .5px; }
+  .contact-value { font-size: 14px; font-weight: 700; color: #1B4B8A; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg" height="34" viewBox="0 0 170.079 76.831">
+      <path fill="white" d="M106.678 29.434H90.484v28.539h16.57v-3.682h-12.47V45.42h11.676v-3.683H94.584v-8.621h12.094v-3.682"/>
+      <path d="M112.22 32.879v25.094h3.606V47.119h3.752c5.813 0 8.463-3.091 8.463-7.028 0-3.974-2.501-7.211-7.983-7.211h-7.838zm3.607 3.238h4.231c3.274 0 4.268 1.987 4.268 3.827 0 2.501-1.729 3.936-4.415 3.936h-4.084v-7.763M139.989 32.732h-2.539l-10.78 25.241h3.68l3.164-7.396h10.67l3.349 7.396h3.68l-11.224-25.241zm-1.324 5.518l4.047 9.089h-7.801l3.754-9.089" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+      <path fill="white" d="M158.747 32.879h-3.606v25.094h14.938v-3.238h-11.332V32.879"/>
+      <linearGradient id="ca" gradientUnits="userSpaceOnUse" x1="26.645" y1="26.943" x2="59.672" y2="69.216"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#134679"/></linearGradient>
+      <path d="M70.695 35.934l-.124-.749c-1.737-9.85-7.619-17.928-15.534-22.756v-1.247c9.047 4.398 15.323 12.852 17.346 24.322l.06.35a14 14 0 0 1-1.748.08zM4.866 49.282a35.725 35.725 0 0 1-.521-4.916c.083.809.196 1.622.339 2.438 3.208 18.193 20.558 30.342 38.751 27.134 9.397-1.657 17.181-7.085 22.069-14.454l3.159-.929c-4.911 9.002-13.727 15.734-24.712 17.671-19.234 3.39-35.694-7.711-39.085-26.944" fill="url(#ca)"/>
+      <radialGradient id="cb" cx="33.638" cy="53.596" r="19.106" fx="26.24" fy="38.956" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#88b498"/><stop offset="1" stop-color="#278655"/></radialGradient>
+      <path d="M10.792 39.24c6.024.796 12.783 2.813 20.611 13.542 4.102 5.621 14.281 9.056 25.126 7.774a27.07 27.07 0 0 1-18.627 7.396c-14.997 0-27.155-12.158-27.155-27.155 0-.523.015-1.042.045-1.557" fill="url(#cb)"/>
+      <radialGradient id="cc" cx="40.648" cy="43.42" r="30.47" fx="21.778" fy="31.499" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7387af"/><stop offset="1" stop-color="#134679"/></radialGradient>
+      <path d="M1.541 36.47c11.957-11.218 28.499-8.199 41.66-1.515 10.976 5.646 27.945 12.511 38.053 1.889.148 2.477-.111 5.014-.761 7.585-.853 3.373-3.112 6.308-3.112 6.308-10.863 11.539-33.944 8.731-42.727-5.11C25.52 31.228 10.349 28.237 0 39.032c.13-.695 1.273-2.319 1.541-2.562" fill="url(#cc)"/>
+      <path d="M51.534 5.343v1.799H7.383V5.343h22.614l1.081-.918-.387.918h1.612v-2.04c0-.473.351-.856.783-.856.433 0 .784.384.784.856v2.04h1.606l-.385-.918V1.932h-4.013v1.076l-.521-1.076h-.481l.282-.581h5.013L36.038 0l.948 1.932h-.948v2.492l1.081.918h14.415zm-22.96 20.359V15.701c0-2.066-.854-3.017-1.299-3.433-1.794.952-1.683 3.026-1.683 3.026v9.93a39.627 39.627 0 0 0-2.74-.242l-.005-9.681s.338-3.106 3.373-5.233c0 0 3.434 1.236 3.648 4.571v11.336c-.43-.096-.863-.187-1.294-.273zM7.383 7.953h44.15v1.219H7.383V7.953zM15.532 25.4v-9.346c0-2.673-.842-3.519-1.287-3.934-1.652.583-1.558 3.192-1.558 3.192v10.742c-1.08.307-2.146.683-3.194 1.13L9.486 15.21s.604-3.772 4-5.142c0 0 3.126 1.588 3.339 4.924V25.2c-.432.059-.865.126-1.293.2zm20.78 2.492v-7.391s-.314-7.266 6.285-10.433c0 0 7.183 1.481 7.183 11.236v12.717a74.255 74.255 0 0 1-1.333-.585V21.305c0-3.885-1.722-7.511-4.818-8.604-3.368 2.566-3.217 7.661-3.217 7.661l-.001 9.204a60.556 60.556 0 0 0-4.099-1.674" fill="white"/>
+    </svg>
+    <div class="brand-text">
+      <div class="title">Assistente Virtual</div>
+      <div class="sub">Estamos aqui para ajudar</div>
+    </div>
+  </div>
+  <a href="index.html" class="nav-link">&#9654; Ver Painel de Gestão</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Olá! Como podemos ajudar?</h1>
+  <p>O nosso assistente virtual está disponível 24 horas por dia para responder às suas questões sobre faturas, consumos, avarias e muito mais.</p>
+  <button class="hero-btn" onclick="openChat()">💬 Iniciar conversa</button>
+</div>
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="feature-card">
+    <div class="feature-icon">📄</div>
+    <div class="feature-title">Faturas</div>
+    <div class="feature-desc">Consulte o valor, detalhe e referência de pagamento da sua fatura</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">💧</div>
+    <div class="feature-title">Consumos</div>
+    <div class="feature-desc">Veja o histórico e comunique a leitura do seu contador</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔧</div>
+    <div class="feature-title">Avarias</div>
+    <div class="feature-desc">Reporte fugas ou avarias e acompanhe o estado da ocorrência</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">📅</div>
+    <div class="feature-title">Visitas</div>
+    <div class="feature-desc">Agende uma visita técnica ou leitura presencial do contador</div>
+  </div>
+</div>
+
+<!-- HOW TO -->
+<div class="how-to">
+  <h2>Como funciona?</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Clique em <strong>Iniciar conversa</strong></div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Indique o seu <strong>Código de Cliente</strong> (8 dígitos na fatura)</div>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Coloque a sua <strong>questão</strong> em linguagem natural</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACTS -->
+<div class="contacts">
+  <div class="contact-card">
+    <div class="contact-icon">🚨</div>
+    <div>
+      <div class="contact-label">Fugas urgentes (24h)</div>
+      <div class="contact-value">800 222 425</div>
+    </div>
+  </div>
+  <div class="contact-card">
+    <div class="contact-icon">📞</div>
+    <div>
+      <div class="contact-label">Atendimento geral (24h)</div>
+      <div class="contact-value">213 221 111</div>
+    </div>
+  </div>
+  <div class="contact-card">
+    <div class="contact-icon">🌐</div>
+    <div>
+      <div class="contact-label">Portal online</div>
+      <div class="contact-value">epal.pt</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>EPAL — Empresa Portuguesa das Águas Livres, S.A.</strong><br>
+  Demonstração IBM watsonx Orchestrate · Dados fictícios · Dezembro 2026
+</footer>
+
+<!-- WATSONX ORCHESTRATE WEBCHAT — ambiente live -->
+<script>
+  window.wxOConfiguration = {
+    orchestrationID: "0f5f46e55e024c9db6fde4a4bebb2d1d_39b5348f-fa46-4018-9506-957a31916cb1",
+    hostURL: "https://eu-de.watson-orchestrate.cloud.ibm.com",
+    rootElementID: "root",
+    showLauncher: true,
+    crn: "crn:v1:bluemix:public:watson-orchestrate:eu-de:a/0f5f46e55e024c9db6fde4a4bebb2d1d:39b5348f-fa46-4018-9506-957a31916cb1::",
+    deploymentPlatform: "ibmcloud",
+    chatOptions: {
+      agentId: "ae8e1055-a7ff-4ad3-a8b8-10d8cd5ae561",
+      agentEnvironmentId: "e95d9e97-b609-4833-b197-19d9f1c8cb25"
+    }
+  };
+  setTimeout(function () {
+    var script = document.createElement('script');
+    script.src = window.wxOConfiguration.hostURL + '/wxochat/wxoLoader.js?embed=true';
+    script.addEventListener('load', function () { wxoLoader.init(); });
+    document.head.appendChild(script);
+  }, 0);
+
+  function openChat() {
+    // Tenta abrir o chat widget se já carregou, caso contrário aguarda
+    var interval = setInterval(function() {
+      if (typeof wxoLoader !== 'undefined') {
+        clearInterval(interval);
+        // Simula clique no launcher para abrir o chat
+        var launcher = document.querySelector('[data-testid="launcher"]') ||
+                       document.querySelector('.wxo-launcher') ||
+                       document.querySelector('button[aria-label*="chat"]');
+        if (launcher) launcher.click();
+      }
+    }, 300);
+  }
+</script>
+</body>
+</html>
