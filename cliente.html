@@ -160,7 +160,8 @@
 <div class="hero">
   <h1>Olá! Como podemos ajudar?</h1>
   <p>O nosso assistente virtual está disponível 24 horas por dia para responder às suas questões sobre faturas, consumos, avarias e muito mais.</p>
-  <button class="hero-btn" onclick="openChat()">💬 Iniciar conversa</button>
+  <button class="hero-btn" onclick="openChat()">&#128172; Iniciar conversa</button>
+  <p style="font-size:13px;opacity:.6;margin-top:16px;">Vai abrir numa janela separada · Powered by IBM watsonx</p>
 </div>
 
 <!-- FEATURES -->
@@ -239,39 +240,10 @@
   Demonstração IBM watsonx Orchestrate · Dados fictícios · Dezembro 2026
 </footer>
 
-<!-- WATSONX ORCHESTRATE WEBCHAT — ambiente live -->
 <script>
-  window.wxOConfiguration = {
-    orchestrationID: "0f5f46e55e024c9db6fde4a4bebb2d1d_39b5348f-fa46-4018-9506-957a31916cb1",
-    hostURL: "https://eu-de.watson-orchestrate.cloud.ibm.com",
-    rootElementID: "root",
-    showLauncher: true,
-    crn: "crn:v1:bluemix:public:watson-orchestrate:eu-de:a/0f5f46e55e024c9db6fde4a4bebb2d1d:39b5348f-fa46-4018-9506-957a31916cb1::",
-    deploymentPlatform: "ibmcloud",
-    chatOptions: {
-      agentId: "ae8e1055-a7ff-4ad3-a8b8-10d8cd5ae561",
-      agentEnvironmentId: "e95d9e97-b609-4833-b197-19d9f1c8cb25"
-    }
-  };
-  setTimeout(function () {
-    var script = document.createElement('script');
-    script.src = window.wxOConfiguration.hostURL + '/wxochat/wxoLoader.js?embed=true';
-    script.addEventListener('load', function () { wxoLoader.init(); });
-    document.head.appendChild(script);
-  }, 0);
-
   function openChat() {
-    // Tenta abrir o chat widget se já carregou, caso contrário aguarda
-    var interval = setInterval(function() {
-      if (typeof wxoLoader !== 'undefined') {
-        clearInterval(interval);
-        // Simula clique no launcher para abrir o chat
-        var launcher = document.querySelector('[data-testid="launcher"]') ||
-                       document.querySelector('.wxo-launcher') ||
-                       document.querySelector('button[aria-label*="chat"]');
-        if (launcher) launcher.click();
-      }
-    }, 300);
+    var url = 'https://eu-de.watson-orchestrate.cloud.ibm.com/instances/39b5348f-fa46-4018-9506-957a31916cb1/agents/epal_demo_assistente/chat';
+    window.open(url, 'epal_chat', 'width=420,height=700,resizable=yes,scrollbars=yes');
   }
 </script>
 </body>

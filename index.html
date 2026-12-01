@@ -728,18 +728,15 @@
       </div>
       <div class="two-col">
         <div class="card">
-          <div class="card-title">ℹ️ Como aceder ao Assistente</div>
+          <div class="card-title">&#128172; Assistente watsonx EPAL</div>
           <div style="font-size:14px;line-height:1.8;color:var(--text);">
-            <p>O assistente está disponível no <strong>watsonx Orchestrate</strong> e pode ser acedido por:</p>
+            <p>Clique para abrir o assistente numa janela separada e testar em directo.</p>
             <br>
-            <p><strong>1. Webchat (browser)</strong></p>
-            <p style="color:var(--muted);font-size:13px;">Aceda ao link fornecido pelo comercial IBM e abra numa aba separada do browser.</p>
+            <button onclick="openChatGestor()" style="background:var(--epal-blue-dark);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-bottom:16px;">&#128172; Abrir Assistente EPAL</button>
+            <p style="font-size:12px;color:var(--muted);">Abre uma janela de chat com o agente <strong>epal_demo_assistente</strong> no IBM watsonx Orchestrate. Pode ser necessário fazer login IBM uma vez.</p>
             <br>
-            <p><strong>2. WhatsApp</strong> <span style="font-size:12px;color:var(--epal-green);">(fase 2)</span></p>
-            <p style="color:var(--muted);font-size:13px;">Integração via Twilio — disponível na fase seguinte do projeto.</p>
-            <br>
-            <p><strong>3. App myAQUA</strong> <span style="font-size:12px;color:var(--epal-green);">(fase 3)</span></p>
-            <p style="color:var(--muted);font-size:13px;">Embebido na aplicação móvel EPAL existente.</p>
+            <p><strong>Canais futuros:</strong></p>
+            <p style="font-size:13px;color:var(--muted);">&#128249; <strong>WhatsApp</strong> via Twilio <span style="color:var(--epal-green);">(fase 2)</span><br>&#128241; <strong>App myAQUA</strong> embebido <span style="color:var(--epal-green);">(fase 3)</span></p>
           </div>
         </div>
         <div class="card">
@@ -1046,26 +1043,11 @@ function openConv(id){
 }
 </script>
 
-<!-- ═══ WATSONX ORCHESTRATE WEBCHAT WIDGET — live ═══ -->
 <script>
-  window.wxOConfiguration = {
-    orchestrationID: "0f5f46e55e024c9db6fde4a4bebb2d1d_39b5348f-fa46-4018-9506-957a31916cb1",
-    hostURL: "https://eu-de.watson-orchestrate.cloud.ibm.com",
-    rootElementID: "root",
-    showLauncher: true,
-    crn: "crn:v1:bluemix:public:watson-orchestrate:eu-de:a/0f5f46e55e024c9db6fde4a4bebb2d1d:39b5348f-fa46-4018-9506-957a31916cb1::",
-    deploymentPlatform: "ibmcloud",
-    chatOptions: {
-      agentId: "ae8e1055-a7ff-4ad3-a8b8-10d8cd5ae561",
-      agentEnvironmentId: "e95d9e97-b609-4833-b197-19d9f1c8cb25"
-    }
-  };
-  setTimeout(function () {
-    var script = document.createElement('script');
-    script.src = window.wxOConfiguration.hostURL + '/wxochat/wxoLoader.js?embed=true';
-    script.addEventListener('load', function () { wxoLoader.init(); });
-    document.head.appendChild(script);
-  }, 0);
+  function openChatGestor() {
+    var url = 'https://eu-de.watson-orchestrate.cloud.ibm.com/instances/39b5348f-fa46-4018-9506-957a31916cb1/agents/epal_demo_assistente/chat';
+    window.open(url, 'epal_chat', 'width=420,height=700,resizable=yes,scrollbars=yes');
+  }
 </script>
 </body>
 </html>
