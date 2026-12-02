@@ -10,9 +10,10 @@
     font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
     background: #f0f4f8;
     color: #1a2535;
-    min-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   /* ── TOPBAR ── */
@@ -20,115 +21,176 @@
     background: #1B4B8A;
     color: #fff;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 24px; height: 64px;
+    padding: 0 20px; height: 56px; flex-shrink: 0;
     box-shadow: 0 2px 8px rgba(0,0,0,.25);
   }
-  .topbar .brand { display: flex; align-items: center; gap: 14px; }
-  .topbar .brand-text .title { font-size: 20px; font-weight: 700; letter-spacing: .5px; }
-  .topbar .brand-text .sub { font-size: 12px; opacity: .75; }
+  .topbar .brand { display: flex; align-items: center; gap: 12px; }
+  .topbar .brand-text .title { font-size: 17px; font-weight: 700; }
+  .topbar .brand-text .sub { font-size: 11px; opacity: .7; }
   .topbar .nav-link {
-    color: rgba(255,255,255,0.75); font-size: 13px; text-decoration: none;
-    padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.25);
-    transition: all .15s;
+    color: rgba(255,255,255,0.8); font-size: 12px; text-decoration: none;
+    padding: 5px 10px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.25);
   }
-  .topbar .nav-link:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .topbar .nav-link:hover { background: rgba(255,255,255,0.15); }
 
-  /* ── HERO ── */
-  .hero {
-    background: linear-gradient(135deg, #1B4B8A 0%, #2563a8 60%, #1a6b4a 100%);
-    color: #fff;
-    padding: 56px 24px 48px;
-    text-align: center;
+  /* ── LAYOUT: 2 colunas em desktop, stack em mobile ── */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
   }
-  .hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 12px; line-height: 1.2; }
-  .hero p { font-size: 17px; opacity: .85; max-width: 540px; margin: 0 auto 32px; line-height: 1.6; }
-  .hero-btn {
-    display: inline-block;
-    background: #fff; color: #1B4B8A;
-    font-weight: 700; font-size: 15px;
-    padding: 14px 32px; border-radius: 8px;
-    cursor: pointer; border: none;
-    box-shadow: 0 4px 16px rgba(0,0,0,.2);
-    transition: transform .15s, box-shadow .15s;
-  }
-  .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 
-  /* ── FEATURES ── */
-  .features {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 0 24px;
-  }
-  .feature-card {
+  /* ── PAINEL ESQUERDO (info) ── */
+  .info-panel {
+    width: 300px;
+    flex-shrink: 0;
     background: #fff;
-    border: 1px solid #dde3ea;
-    border-radius: 12px;
-    padding: 20px;
-    text-align: center;
+    border-right: 1px solid #dde3ea;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 24px 20px;
+    gap: 20px;
   }
-  .feature-icon { font-size: 32px; margin-bottom: 10px; }
-  .feature-title { font-size: 14px; font-weight: 700; color: #1B4B8A; margin-bottom: 6px; }
-  .feature-desc { font-size: 13px; color: #6b7a90; line-height: 1.5; }
+  .info-header { text-align: center; padding-bottom: 16px; border-bottom: 1px solid #eef0f3; }
+  .info-header .avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, #1B4B8A, #2a7a52);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 12px;
+  }
+  .info-header h2 { font-size: 16px; font-weight: 700; color: #1B4B8A; }
+  .info-header p { font-size: 12px; color: #6b7a90; margin-top: 4px; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #f0faf4; color: #1a7a4a; font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 20px; border: 1px solid #c3e6d0;
+    margin-top: 8px;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #2a9d5c; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
-  /* ── HOW TO ── */
-  .how-to {
+  .feature-list { display: flex; flex-direction: column; gap: 10px; }
+  .feature-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px; border-radius: 8px; background: #f7f9fc;
+    border: 1px solid #eef0f3;
+  }
+  .feature-item .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .feature-item .text strong { font-size: 13px; color: #1a2535; display: block; }
+  .feature-item .text span { font-size: 11px; color: #6b7a90; }
+
+  .suggestions { display: flex; flex-direction: column; gap: 6px; }
+  .suggestions h3 { font-size: 12px; font-weight: 700; color: #6b7a90; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .suggestion-btn {
+    background: none; border: 1px solid #dde3ea; border-radius: 20px;
+    padding: 7px 12px; font-size: 12px; color: #1B4B8A; cursor: pointer;
+    text-align: left; transition: all .15s;
+  }
+  .suggestion-btn:hover { background: #eef3fb; border-color: #1B4B8A; }
+
+  .contacts { display: flex; flex-direction: column; gap: 8px; }
+  .contacts h3 { font-size: 12px; font-weight: 700; color: #6b7a90; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+  .contact-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4a5568; }
+  .contact-item strong { color: #1a2535; }
+
+  /* ── PAINEL DIREITO (chat) ── */
+  .chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #f7f9fc;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 20px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Mensagens */
+  .msg { display: flex; gap: 10px; max-width: 85%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.bot { align-self: flex-start; }
+
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .msg.bot .msg-avatar { background: linear-gradient(135deg, #1B4B8A, #2a7a52); }
+  .msg.user .msg-avatar { background: #e2e8f0; }
+
+  .msg-bubble {
+    padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.6;
+  }
+  .msg.bot .msg-bubble {
+    background: #fff; border: 1px solid #dde3ea;
+    border-top-left-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .msg.user .msg-bubble {
+    background: #1B4B8A; color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-bubble p { margin: 0 0 6px; }
+  .msg-bubble p:last-child { margin-bottom: 0; }
+  .msg-bubble strong { font-weight: 700; }
+  .msg-bubble em { font-style: italic; }
+
+  /* Typing indicator */
+  .typing { display: flex; align-items: center; gap: 5px; padding: 10px 14px; }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #94a3b8; animation: typing 1.4s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  /* Input bar */
+  .chat-input-bar {
+    padding: 12px 16px;
     background: #fff;
     border-top: 1px solid #dde3ea;
-    padding: 40px 24px;
-    text-align: center;
-  }
-  .how-to h2 { font-size: 20px; font-weight: 700; color: #1B4B8A; margin-bottom: 28px; }
-  .steps {
     display: flex;
-    justify-content: center;
-    gap: 32px;
-    flex-wrap: wrap;
-    max-width: 700px;
-    margin: 0 auto;
+    gap: 10px;
+    align-items: flex-end;
   }
-  .step { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 160px; }
-  .step-num {
-    width: 40px; height: 40px; border-radius: 50%;
-    background: #1B4B8A; color: #fff;
+  .chat-input-bar textarea {
+    flex: 1; border: 1px solid #dde3ea; border-radius: 20px;
+    padding: 10px 16px; font-size: 14px; font-family: inherit;
+    resize: none; outline: none; max-height: 120px; min-height: 42px;
+    line-height: 1.4; background: #f7f9fc;
+    transition: border-color .15s;
+  }
+  .chat-input-bar textarea:focus { border-color: #1B4B8A; background: #fff; }
+  .chat-input-bar button {
+    width: 42px; height: 42px; border-radius: 50%; border: none;
+    background: #1B4B8A; color: #fff; cursor: pointer; font-size: 18px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 16px;
+    flex-shrink: 0; transition: background .15s;
   }
-  .step-text { font-size: 13px; color: #6b7a90; text-align: center; line-height: 1.5; }
-  .step-arrow { font-size: 20px; color: #b0bec5; align-self: center; margin-top: -20px; }
+  .chat-input-bar button:hover { background: #163d73; }
+  .chat-input-bar button:disabled { background: #94a3b8; cursor: not-allowed; }
 
-  /* ── FOOTER ── */
-  footer {
-    margin-top: auto;
-    background: #1B4B8A;
-    color: rgba(255,255,255,0.6);
-    text-align: center;
-    padding: 16px 24px;
-    font-size: 12px;
-  }
-  footer strong { color: #fff; }
+  /* Markdown-like rendering */
+  .msg-bubble ul { padding-left: 18px; margin: 4px 0; }
+  .msg-bubble li { margin: 2px 0; }
 
-  /* ── CONTACTS ── */
-  .contacts {
-    max-width: 700px;
-    margin: 0 auto 40px;
-    padding: 0 24px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
+  /* Mobile: esconder info-panel */
+  @media (max-width: 700px) {
+    .info-panel { display: none; }
   }
-  .contact-card {
-    background: #fff;
-    border: 1px solid #dde3ea;
-    border-radius: 10px;
-    padding: 14px 16px;
-    display: flex; align-items: center; gap: 12px;
+
+  /* Footer */
+  .chat-footer {
+    text-align: center; font-size: 11px; color: #94a3b8;
+    padding: 6px; background: #fff; border-top: 1px solid #eef0f3;
   }
-  .contact-icon { font-size: 22px; }
-  .contact-label { font-size: 11px; color: #6b7a90; text-transform: uppercase; letter-spacing: .5px; }
-  .contact-value { font-size: 14px; font-weight: 700; color: #1B4B8A; }
 </style>
 </head>
 <body>
@@ -136,115 +198,220 @@
 <!-- TOPBAR -->
 <div class="topbar">
   <div class="brand">
-    <svg xmlns="http://www.w3.org/2000/svg" height="34" viewBox="0 0 170.079 76.831">
+    <svg xmlns="http://www.w3.org/2000/svg" height="30" viewBox="0 0 170.079 76.831">
       <path fill="white" d="M106.678 29.434H90.484v28.539h16.57v-3.682h-12.47V45.42h11.676v-3.683H94.584v-8.621h12.094v-3.682"/>
       <path d="M112.22 32.879v25.094h3.606V47.119h3.752c5.813 0 8.463-3.091 8.463-7.028 0-3.974-2.501-7.211-7.983-7.211h-7.838zm3.607 3.238h4.231c3.274 0 4.268 1.987 4.268 3.827 0 2.501-1.729 3.936-4.415 3.936h-4.084v-7.763M139.989 32.732h-2.539l-10.78 25.241h3.68l3.164-7.396h10.67l3.349 7.396h3.68l-11.224-25.241zm-1.324 5.518l4.047 9.089h-7.801l3.754-9.089" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
       <path fill="white" d="M158.747 32.879h-3.606v25.094h14.938v-3.238h-11.332V32.879"/>
-      <linearGradient id="ca" gradientUnits="userSpaceOnUse" x1="26.645" y1="26.943" x2="59.672" y2="69.216"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#134679"/></linearGradient>
-      <path d="M70.695 35.934l-.124-.749c-1.737-9.85-7.619-17.928-15.534-22.756v-1.247c9.047 4.398 15.323 12.852 17.346 24.322l.06.35a14 14 0 0 1-1.748.08zM4.866 49.282a35.725 35.725 0 0 1-.521-4.916c.083.809.196 1.622.339 2.438 3.208 18.193 20.558 30.342 38.751 27.134 9.397-1.657 17.181-7.085 22.069-14.454l3.159-.929c-4.911 9.002-13.727 15.734-24.712 17.671-19.234 3.39-35.694-7.711-39.085-26.944" fill="url(#ca)"/>
-      <radialGradient id="cb" cx="33.638" cy="53.596" r="19.106" fx="26.24" fy="38.956" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#88b498"/><stop offset="1" stop-color="#278655"/></radialGradient>
-      <path d="M10.792 39.24c6.024.796 12.783 2.813 20.611 13.542 4.102 5.621 14.281 9.056 25.126 7.774a27.07 27.07 0 0 1-18.627 7.396c-14.997 0-27.155-12.158-27.155-27.155 0-.523.015-1.042.045-1.557" fill="url(#cb)"/>
-      <radialGradient id="cc" cx="40.648" cy="43.42" r="30.47" fx="21.778" fy="31.499" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7387af"/><stop offset="1" stop-color="#134679"/></radialGradient>
-      <path d="M1.541 36.47c11.957-11.218 28.499-8.199 41.66-1.515 10.976 5.646 27.945 12.511 38.053 1.889.148 2.477-.111 5.014-.761 7.585-.853 3.373-3.112 6.308-3.112 6.308-10.863 11.539-33.944 8.731-42.727-5.11C25.52 31.228 10.349 28.237 0 39.032c.13-.695 1.273-2.319 1.541-2.562" fill="url(#cc)"/>
+      <linearGradient id="ta" gradientUnits="userSpaceOnUse" x1="26.645" y1="26.943" x2="59.672" y2="69.216"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#134679"/></linearGradient>
+      <path d="M70.695 35.934l-.124-.749c-1.737-9.85-7.619-17.928-15.534-22.756v-1.247c9.047 4.398 15.323 12.852 17.346 24.322l.06.35a14 14 0 0 1-1.748.08zM4.866 49.282a35.725 35.725 0 0 1-.521-4.916c.083.809.196 1.622.339 2.438 3.208 18.193 20.558 30.342 38.751 27.134 9.397-1.657 17.181-7.085 22.069-14.454l3.159-.929c-4.911 9.002-13.727 15.734-24.712 17.671-19.234 3.39-35.694-7.711-39.085-26.944" fill="url(#ta)"/>
+      <radialGradient id="tb" cx="33.638" cy="53.596" r="19.106" fx="26.24" fy="38.956" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#88b498"/><stop offset="1" stop-color="#278655"/></radialGradient>
+      <path d="M10.792 39.24c6.024.796 12.783 2.813 20.611 13.542 4.102 5.621 14.281 9.056 25.126 7.774a27.07 27.07 0 0 1-18.627 7.396c-14.997 0-27.155-12.158-27.155-27.155 0-.523.015-1.042.045-1.557" fill="url(#tb)"/>
+      <radialGradient id="tc" cx="40.648" cy="43.42" r="30.47" fx="21.778" fy="31.499" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7387af"/><stop offset="1" stop-color="#134679"/></radialGradient>
+      <path d="M1.541 36.47c11.957-11.218 28.499-8.199 41.66-1.515 10.976 5.646 27.945 12.511 38.053 1.889.148 2.477-.111 5.014-.761 7.585-.853 3.373-3.112 6.308-3.112 6.308-10.863 11.539-33.944 8.731-42.727-5.11C25.52 31.228 10.349 28.237 0 39.032c.13-.695 1.273-2.319 1.541-2.562" fill="url(#tc)"/>
       <path d="M51.534 5.343v1.799H7.383V5.343h22.614l1.081-.918-.387.918h1.612v-2.04c0-.473.351-.856.783-.856.433 0 .784.384.784.856v2.04h1.606l-.385-.918V1.932h-4.013v1.076l-.521-1.076h-.481l.282-.581h5.013L36.038 0l.948 1.932h-.948v2.492l1.081.918h14.415zm-22.96 20.359V15.701c0-2.066-.854-3.017-1.299-3.433-1.794.952-1.683 3.026-1.683 3.026v9.93a39.627 39.627 0 0 0-2.74-.242l-.005-9.681s.338-3.106 3.373-5.233c0 0 3.434 1.236 3.648 4.571v11.336c-.43-.096-.863-.187-1.294-.273zM7.383 7.953h44.15v1.219H7.383V7.953zM15.532 25.4v-9.346c0-2.673-.842-3.519-1.287-3.934-1.652.583-1.558 3.192-1.558 3.192v10.742c-1.08.307-2.146.683-3.194 1.13L9.486 15.21s.604-3.772 4-5.142c0 0 3.126 1.588 3.339 4.924V25.2c-.432.059-.865.126-1.293.2zm20.78 2.492v-7.391s-.314-7.266 6.285-10.433c0 0 7.183 1.481 7.183 11.236v12.717a74.255 74.255 0 0 1-1.333-.585V21.305c0-3.885-1.722-7.511-4.818-8.604-3.368 2.566-3.217 7.661-3.217 7.661l-.001 9.204a60.556 60.556 0 0 0-4.099-1.674" fill="white"/>
     </svg>
     <div class="brand-text">
-      <div class="title">Assistente Virtual</div>
+      <div class="title">Assistente Virtual EPAL</div>
       <div class="sub">Estamos aqui para ajudar</div>
     </div>
   </div>
-  <a href="index.html" class="nav-link">&#9654; Ver Painel de Gestão</a>
+  <a href="index.html" class="nav-link">&#9654; Painel de Gestão</a>
 </div>
 
-<!-- HERO -->
-<div class="hero">
-  <h1>Olá! Como podemos ajudar?</h1>
-  <p>O nosso assistente virtual está disponível 24 horas por dia para responder às suas questões sobre faturas, consumos, avarias e muito mais.</p>
-  <button class="hero-btn" onclick="openChat()">&#128172; Iniciar conversa</button>
-  <p style="font-size:13px;opacity:.6;margin-top:16px;">Vai abrir numa janela separada · Powered by IBM watsonx</p>
-</div>
+<!-- MAIN -->
+<div class="main">
 
-<!-- FEATURES -->
-<div class="features">
-  <div class="feature-card">
-    <div class="feature-icon">📄</div>
-    <div class="feature-title">Faturas</div>
-    <div class="feature-desc">Consulte o valor, detalhe e referência de pagamento da sua fatura</div>
+  <!-- INFO PANEL -->
+  <div class="info-panel">
+    <div class="info-header">
+      <div class="avatar">&#128167;</div>
+      <h2>Assistente EPAL</h2>
+      <p>Powered by IBM watsonx</p>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        Online 24h
+      </div>
+    </div>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="icon">&#128196;</div>
+        <div class="text"><strong>Faturas</strong><span>Consultar valor, detalhe e referência MB</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="icon">&#128167;</div>
+        <div class="text"><strong>Consumos</strong><span>Histórico e comunicação de leituras</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="icon">&#128295;</div>
+        <div class="text"><strong>Avarias</strong><span>Reportar fugas ou problemas técnicos</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="icon">&#128197;</div>
+        <div class="text"><strong>Visitas</strong><span>Agendar leituras ou visitas técnicas</span></div>
+      </div>
+    </div>
+
+    <div class="suggestions">
+      <h3>Sugestões</h3>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Qual é o valor da minha fatura?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Tenho uma fuga de água em casa</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Como comunicar a leitura do contador?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Há cortes de água na minha zona?</button>
+    </div>
+
+    <div class="contacts">
+      <h3>Contactos de urgência</h3>
+      <div class="contact-item">&#128680; <strong>800 222 425</strong> — Fugas (24h)</div>
+      <div class="contact-item">&#128222; <strong>213 221 111</strong> — Atendimento geral</div>
+    </div>
   </div>
-  <div class="feature-card">
-    <div class="feature-icon">💧</div>
-    <div class="feature-title">Consumos</div>
-    <div class="feature-desc">Veja o histórico e comunique a leitura do seu contador</div>
-  </div>
-  <div class="feature-card">
-    <div class="feature-icon">🔧</div>
-    <div class="feature-title">Avarias</div>
-    <div class="feature-desc">Reporte fugas ou avarias e acompanhe o estado da ocorrência</div>
-  </div>
-  <div class="feature-card">
-    <div class="feature-icon">📅</div>
-    <div class="feature-title">Visitas</div>
-    <div class="feature-desc">Agende uma visita técnica ou leitura presencial do contador</div>
+
+  <!-- CHAT PANEL -->
+  <div class="chat-panel">
+    <div class="chat-messages" id="chatMessages">
+      <!-- Mensagem de boas-vindas -->
+      <div class="msg bot">
+        <div class="msg-avatar">&#128167;</div>
+        <div class="msg-bubble">
+          <strong>Bom dia!</strong> Sou o Assistente Virtual da EPAL.<br><br>
+          Estou aqui para o ajudar com faturas, consumos, avarias e muito mais.<br><br>
+          Para começar, pode indicar-me o seu <strong>Código de Cliente</strong> (8 dígitos no canto superior direito da sua fatura)?
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-bar">
+      <textarea
+        id="chatInput"
+        placeholder="Escreva a sua mensagem..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button id="sendBtn" onclick="sendMessage()" title="Enviar">&#10148;</button>
+    </div>
+
+    <div class="chat-footer">
+      Demonstração IBM watsonx Orchestrate &middot; Dados fictícios
+    </div>
   </div>
 </div>
-
-<!-- HOW TO -->
-<div class="how-to">
-  <h2>Como funciona?</h2>
-  <div class="steps">
-    <div class="step">
-      <div class="step-num">1</div>
-      <div class="step-text">Clique em <strong>Iniciar conversa</strong></div>
-    </div>
-    <div class="step-arrow">→</div>
-    <div class="step">
-      <div class="step-num">2</div>
-      <div class="step-text">Indique o seu <strong>Código de Cliente</strong> (8 dígitos na fatura)</div>
-    </div>
-    <div class="step-arrow">→</div>
-    <div class="step">
-      <div class="step-num">3</div>
-      <div class="step-text">Coloque a sua <strong>questão</strong> em linguagem natural</div>
-    </div>
-  </div>
-</div>
-
-<!-- CONTACTS -->
-<div class="contacts">
-  <div class="contact-card">
-    <div class="contact-icon">🚨</div>
-    <div>
-      <div class="contact-label">Fugas urgentes (24h)</div>
-      <div class="contact-value">800 222 425</div>
-    </div>
-  </div>
-  <div class="contact-card">
-    <div class="contact-icon">📞</div>
-    <div>
-      <div class="contact-label">Atendimento geral (24h)</div>
-      <div class="contact-value">213 221 111</div>
-    </div>
-  </div>
-  <div class="contact-card">
-    <div class="contact-icon">🌐</div>
-    <div>
-      <div class="contact-label">Portal online</div>
-      <div class="contact-value">epal.pt</div>
-    </div>
-  </div>
-</div>
-
-<!-- FOOTER -->
-<footer>
-  <strong>EPAL — Empresa Portuguesa das Águas Livres, S.A.</strong><br>
-  Demonstração IBM watsonx Orchestrate · Dados fictícios · Dezembro 2026
-</footer>
 
 <script>
-  function openChat() {
-    var url = 'https://eu-de.watson-orchestrate.cloud.ibm.com/instances/39b5348f-fa46-4018-9506-957a31916cb1/agents/epal_demo_assistente/chat';
-    window.open(url, 'epal_chat', 'width=420,height=700,resizable=yes,scrollbars=yes');
+const PROXY_URL = 'https://epal-demo-proxy.fcouto.workers.dev';
+let threadId = null;
+let isLoading = false;
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
   }
+}
+
+function sendSuggestion(btn) {
+  const input = document.getElementById('chatInput');
+  input.value = btn.textContent;
+  sendMessage();
+}
+
+function renderMarkdown(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+    .replace(/\n{2,}/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^(.+)$/, '<p>$1</p>');
+}
+
+function appendMessage(role, text) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = role === 'bot' ? '&#128167;' : '&#128100;';
+  div.innerHTML = `
+    <div class="msg-avatar">${avatar}</div>
+    <div class="msg-bubble">${renderMarkdown(text)}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="msg-avatar">&#128167;</div>
+    <div class="msg-bubble">
+      <div class="typing">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+  isLoading = true;
+
+  appendMessage('user', text);
+  showTyping();
+
+  try {
+    const body = { message: text };
+    if (threadId) body.thread_id = threadId;
+
+    const resp = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    const data = await resp.json();
+    removeTyping();
+
+    if (data.error) {
+      appendMessage('bot', 'Lamento, ocorreu um erro. Por favor tente novamente.');
+    } else {
+      threadId = data.thread_id;
+      appendMessage('bot', data.reply || '(sem resposta)');
+    }
+  } catch (err) {
+    removeTyping();
+    appendMessage('bot', 'Não foi possível ligar ao assistente. Verifique a sua ligação à internet.');
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('chatInput').focus();
+}
 </script>
 </body>
 </html>
