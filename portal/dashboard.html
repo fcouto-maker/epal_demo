@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A2IT Showroom — Portal Comercial</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: #f0f4f8;
+    color: #1a2535;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: #0a1628;
+    color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; height: 62px;
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 2px solid #1E96D3;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .logo-a2it {
+    font-size: 26px; font-weight: 900;
+    font-family: Arial Black, Arial, sans-serif;
+    color: #1E96D3; letter-spacing: -1px; line-height: 1;
+  }
+  .logo-a2it sup { color: #F5821F; font-size: 13px; }
+  .topbar-sep { width: 1px; height: 28px; background: rgba(255,255,255,0.15); }
+  .topbar-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: .3px; }
+  .topbar-title span { color: #1E96D3; }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .topbar-user {
+    font-size: 12px; color: rgba(255,255,255,0.5);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .topbar-user strong { color: rgba(255,255,255,0.8); }
+  .btn-logout {
+    padding: 6px 14px; border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: none; color: rgba(255,255,255,0.6);
+    font-size: 12px; cursor: pointer; transition: all .15s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  /* ── MAIN ── */
+  .main { max-width: 1200px; margin: 0 auto; padding: 36px 28px; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0a1628 0%, #0d2040 100%);
+    border-radius: 16px; padding: 36px 40px;
+    margin-bottom: 36px; position: relative; overflow: hidden;
+    border: 1px solid rgba(30,150,211,0.3);
+  }
+  .hero::after {
+    content: '';
+    position: absolute; right: -40px; top: -40px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(30,150,211,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+  .hero h1 span { color: #1E96D3; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.7; max-width: 600px; }
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 24px;
+  }
+  .hero-stat { display: flex; flex-direction: column; gap: 2px; }
+  .hero-stat .val { font-size: 28px; font-weight: 800; color: #1E96D3; line-height: 1; }
+  .hero-stat .lbl { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: .5px; }
+
+  /* ── SECTION ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title { font-size: 16px; font-weight: 700; color: #1a2535; }
+  .section-title span { font-size: 12px; font-weight: 400; color: #6b7a90; margin-left: 8px; }
+  .badge-new {
+    background: #1E96D3; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+
+  /* ── DEMO GRID ── */
+  .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  @media (max-width: 900px) { .demo-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .demo-grid { grid-template-columns: 1fr; } }
+
+  .demo-card {
+    background: #fff; border: 1px solid #e5e9ef; border-radius: 14px;
+    overflow: hidden; transition: transform .2s, box-shadow .2s;
+    display: flex; flex-direction: column;
+  }
+  .demo-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+  .demo-card.locked { opacity: .6; }
+
+  .demo-card-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid #f0f2f5;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .demo-card-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .demo-card-icon.blue   { background: #e8f4fd; }
+  .demo-card-icon.green  { background: #e8f5ee; }
+  .demo-card-icon.orange { background: #fef3e8; }
+  .demo-card-icon.purple { background: #f3eef9; }
+  .demo-card-icon.gray   { background: #f0f2f5; }
+
+  .demo-card-info { flex: 1; }
+  .demo-card-info h3 { font-size: 15px; font-weight: 700; color: #1a2535; margin-bottom: 3px; }
+  .demo-card-info .sector { font-size: 11px; color: #6b7a90; text-transform: uppercase; letter-spacing: .5px; }
+
+  .status-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .status-pill.live    { background: #e8f5ee; color: #1a7a4a; }
+  .status-pill.dev     { background: #fff8e1; color: #b07a00; }
+  .status-pill.soon    { background: #f0f2f5; color: #6b7a90; }
+
+  .demo-card-body { padding: 16px 20px; flex: 1; }
+  .demo-card-body p { font-size: 13px; color: #6b7a90; line-height: 1.6; margin-bottom: 12px; }
+
+  .feature-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .feature-tag {
+    font-size: 11px; color: #3a7bd5; background: #eef4fd;
+    padding: 3px 8px; border-radius: 6px; font-weight: 500;
+  }
+  .feature-tag.orange { color: #c06010; background: #fef3e8; }
+  .feature-tag.gray   { color: #6b7a90; background: #f0f2f5; }
+
+  .demo-card-footer {
+    padding: 14px 20px;
+    border-top: 1px solid #f0f2f5;
+    display: flex; gap: 8px;
+  }
+  .btn-demo {
+    flex: 1; padding: 10px; border-radius: 8px; border: none;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all .15s; text-align: center; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-demo.primary { background: #1E96D3; color: #fff; }
+  .btn-demo.primary:hover { background: #1a85bb; }
+  .btn-demo.secondary {
+    background: none; border: 1px solid #dde3ea;
+    color: #6b7a90;
+  }
+  .btn-demo.secondary:hover { background: #f0f4f8; color: #1a2535; }
+  .btn-demo.disabled {
+    background: #f0f2f5; color: #aab; cursor: not-allowed;
+  }
+
+  /* ── TIPS ── */
+  .tips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+  @media (max-width: 700px) { .tips-grid { grid-template-columns: 1fr; } }
+
+  .tip-card {
+    background: #fff; border: 1px solid #e5e9ef; border-radius: 12px;
+    padding: 20px; border-left: 4px solid #1E96D3;
+  }
+  .tip-card.orange { border-left-color: #F5821F; }
+  .tip-card h4 { font-size: 13px; font-weight: 700; color: #1a2535; margin-bottom: 8px; }
+  .tip-card p  { font-size: 12px; color: #6b7a90; line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  .page-footer {
+    text-align: center; padding: 24px;
+    font-size: 11px; color: #aab;
+    border-top: 1px solid #e5e9ef;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-a2it">A2it<sup>&#9632;</sup></div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-title"><span>Show</span>room &mdash; Portal Comercial</div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-user">Bem-vindo, <strong id="userName">comercial</strong></div>
+    <button class="btn-logout" onclick="logout()">&#8594; Sair</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Demos <span>IBM watsonx</span> para clientes</h1>
+    <p>Apresente ao cliente uma solução funcional e personalizada com o seu logotipo, os seus dados e os seus casos de uso. Cada demo está ligada ao IBM watsonx Orchestrate em produção.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">1</div><div class="lbl">Demo activa</div></div>
+      <div class="hero-stat"><div class="val">8</div><div class="lbl">Tools IA</div></div>
+      <div class="hero-stat"><div class="val">20</div><div class="lbl">Clientes fictícios</div></div>
+      <div class="hero-stat"><div class="val">∞</div><div class="lbl">Possibilidades</div></div>
+    </div>
+  </div>
+
+  <!-- DEMOS ACTIVAS -->
+  <div class="section-header">
+    <div class="section-title">Demos disponíveis <span>prontas a apresentar</span></div>
+    <span class="badge-new">1 live</span>
+  </div>
+
+  <div class="demo-grid">
+
+    <!-- EPAL -->
+    <div class="demo-card">
+      <div class="demo-card-header">
+        <div class="demo-card-icon blue">&#128167;</div>
+        <div class="demo-card-info">
+          <h3>EPAL — Águas de Lisboa</h3>
+          <div class="sector">Utilities · Água</div>
+        </div>
+        <span class="status-pill live">&#9679; Live</span>
+      </div>
+      <div class="demo-card-body">
+        <p>Dashboard de monitorização de clientes com mapa de Lisboa, alertas em tempo real e assistente virtual integrado com IBM watsonx Orchestrate.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">&#128172; Chatbot</span>
+          <span class="feature-tag">&#128196; Faturas</span>
+          <span class="feature-tag">&#128295; Avarias</span>
+          <span class="feature-tag">&#128197; Agendamento</span>
+          <span class="feature-tag orange">&#128249; WhatsApp fase 2</span>
+        </div>
+      </div>
+      <div class="demo-card-footer">
+        <a href="../index.html" target="_blank" class="btn-demo primary">&#9654; Abrir Dashboard</a>
+        <a href="../cliente.html" target="_blank" class="btn-demo secondary">&#128172; Vista Cliente</a>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER 2 -->
+    <div class="demo-card locked">
+      <div class="demo-card-header">
+        <div class="demo-card-icon green">&#127973;</div>
+        <div class="demo-card-info">
+          <h3>Sector Saúde</h3>
+          <div class="sector">Healthcare · Hospital / Clínica</div>
+        </div>
+        <span class="status-pill soon">Em breve</span>
+      </div>
+      <div class="demo-card-body">
+        <p>Assistente para marcação de consultas, gestão de utentes e triagem inteligente com IBM watsonx.</p>
+        <div class="feature-tags">
+          <span class="feature-tag gray">&#128197; Marcações</span>
+          <span class="feature-tag gray">&#128100; Utentes</span>
+          <span class="feature-tag gray">&#128203; Triagem</span>
+        </div>
+      </div>
+      <div class="demo-card-footer">
+        <button class="btn-demo disabled">&#128274; Em desenvolvimento</button>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER 3 -->
+    <div class="demo-card locked">
+      <div class="demo-card-header">
+        <div class="demo-card-icon orange">&#128666;</div>
+        <div class="demo-card-info">
+          <h3>Sector Logística</h3>
+          <div class="sector">Supply Chain · Transportes</div>
+        </div>
+        <span class="status-pill soon">Em breve</span>
+      </div>
+      <div class="demo-card-body">
+        <p>Rastreio de entregas, gestão de ocorrências e assistente para motoristas e clientes finais.</p>
+        <div class="feature-tags">
+          <span class="feature-tag gray">&#128205; Rastreio</span>
+          <span class="feature-tag gray">&#128222; Assistente</span>
+          <span class="feature-tag gray">&#9888; Ocorrências</span>
+        </div>
+      </div>
+      <div class="demo-card-footer">
+        <button class="btn-demo disabled">&#128274; Em desenvolvimento</button>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER 4 -->
+    <div class="demo-card locked">
+      <div class="demo-card-header">
+        <div class="demo-card-icon purple">&#127970;</div>
+        <div class="demo-card-info">
+          <h3>Sector Imobiliário</h3>
+          <div class="sector">Real Estate · Gestão de Condomínios</div>
+        </div>
+        <span class="status-pill soon">Em breve</span>
+      </div>
+      <div class="demo-card-body">
+        <p>Assistente para moradores, gestão de pedidos de manutenção e comunicações do condomínio.</p>
+        <div class="feature-tags">
+          <span class="feature-tag gray">&#128295; Manutenção</span>
+          <span class="feature-tag gray">&#128172; Comunicados</span>
+          <span class="feature-tag gray">&#128197; Reservas</span>
+        </div>
+      </div>
+      <div class="demo-card-footer">
+        <button class="btn-demo disabled">&#128274; Em desenvolvimento</button>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER 5 -->
+    <div class="demo-card locked">
+      <div class="demo-card-header">
+        <div class="demo-card-icon blue">&#127968;</div>
+        <div class="demo-card-info">
+          <h3>Banca & Seguros</h3>
+          <div class="sector">Financial Services</div>
+        </div>
+        <span class="status-pill soon">Em breve</span>
+      </div>
+      <div class="demo-card-body">
+        <p>Assistente para clientes bancários — consultas de conta, simulações de crédito e sinistros.</p>
+        <div class="feature-tags">
+          <span class="feature-tag gray">&#128181; Conta</span>
+          <span class="feature-tag gray">&#127968; Crédito</span>
+          <span class="feature-tag gray">&#128273; Sinistros</span>
+        </div>
+      </div>
+      <div class="demo-card-footer">
+        <button class="btn-demo disabled">&#128274; Em desenvolvimento</button>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER 6 — Custom -->
+    <div class="demo-card" style="border: 2px dashed #1E96D3; background: #f7fbfe;">
+      <div class="demo-card-header">
+        <div class="demo-card-icon blue">&#10133;</div>
+        <div class="demo-card-info">
+          <h3>Demo personalizada</h3>
+          <div class="sector">Qualquer sector</div>
+        </div>
+        <span class="status-pill dev">Sob pedido</span>
+      </div>
+      <div class="demo-card-body">
+        <p>Precisa de uma demo para um cliente específico? A A2IT cria uma solução personalizada com o logotipo, dados e casos de uso do cliente em 48h.</p>
+        <div class="feature-tags">
+          <span class="feature-tag">&#128161; Personalizada</span>
+          <span class="feature-tag">&#9889; 48h</span>
+          <span class="feature-tag">&#127919; Foco no cliente</span>
+        </div>
+      </div>
+      <div class="demo-card-footer">
+        <a href="mailto:comercial@a2it.com?subject=Nova demo showroom" class="btn-demo primary">&#9993; Pedir nova demo</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TIPS PARA COMERCIAIS -->
+  <div class="section-header">
+    <div class="section-title">Guia de apresentação</div>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <h4>&#127919; Como apresentar</h4>
+      <p>Abra o Dashboard primeiro para mostrar o panorama geral. Depois clique em "Vista do Cliente" para demonstrar a experiência do utilizador final com o chatbot em directo.</p>
+    </div>
+    <div class="tip-card">
+      <h4>&#128172; Frases para testar o chatbot</h4>
+      <p>"Qual é o meu consumo este mês?" · "Tenho uma fuga de água" · "Quando vence a minha fatura?" · "Quero agendar uma visita técnica" · Anexar a fatura demo (📎).</p>
+    </div>
+    <div class="tip-card orange">
+      <h4>&#9888; Notas importantes</h4>
+      <p>Todos os dados são fictícios para demonstração. O chatbot está ligado ao IBM watsonx Orchestrate em produção. Tempo de resposta médio: 5-10 segundos.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="page-footer">
+  <strong style="color:#1E96D3;font-family:Arial Black,Arial,sans-serif;">A2it</strong><span style="color:#F5821F;">&#9632;</span> <strong>Technology</strong>
+  &nbsp;·&nbsp; Powered by <strong>IBM watsonx Orchestrate</strong>
+  &nbsp;·&nbsp; Uso interno · Área comercial
+</div>
+
+<script>
+// Verificar autenticação
+if (sessionStorage.getItem('showroom_auth') !== 'true') {
+  window.location.href = 'index.html';
+}
+
+// Mostrar nome do utilizador
+const user = sessionStorage.getItem('showroom_user') || 'comercial';
+document.getElementById('userName').textContent = user.charAt(0).toUpperCase() + user.slice(1);
+
+function logout() {
+  sessionStorage.removeItem('showroom_auth');
+  sessionStorage.removeItem('showroom_user');
+  window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>

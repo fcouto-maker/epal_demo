@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A2IT Showroom — Acesso Comercial</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: #0a1628;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(30,150,211,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(245,130,31,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .login-wrap {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Logo */
+  .logo-area {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .logo-a2it {
+    font-size: 42px;
+    font-weight: 900;
+    font-family: Arial Black, Arial, sans-serif;
+    color: #1E96D3;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .logo-a2it sup {
+    color: #F5821F;
+    font-size: 22px;
+    vertical-align: super;
+  }
+  .logo-sub {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+  }
+  .logo-showroom {
+    margin-top: 16px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: .5px;
+  }
+  .logo-showroom span { color: #1E96D3; }
+  .logo-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 6px;
+  }
+
+  /* Card */
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 36px 32px;
+    backdrop-filter: blur(10px);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 24px;
+    text-align: center;
+    letter-spacing: .3px;
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 7px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s, background .2s;
+  }
+  .form-group input:focus {
+    border-color: #1E96D3;
+    background: rgba(30,150,211,0.1);
+  }
+  .form-group input::placeholder { color: rgba(255,255,255,0.2); }
+
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    background: #1E96D3;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background .2s, transform .1s;
+    letter-spacing: .3px;
+  }
+  .btn-login:hover { background: #1a85bb; }
+  .btn-login:active { transform: scale(.98); }
+
+  .error-msg {
+    display: none;
+    background: rgba(192,57,43,0.2);
+    border: 1px solid rgba(192,57,43,0.4);
+    color: #f1948a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    line-height: 1.8;
+  }
+  .footer strong { color: rgba(255,255,255,0.35); }
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="logo-area">
+    <div class="logo-a2it">A2it<sup>&#9632;</sup></div>
+    <div class="logo-sub">Technology</div>
+    <div class="logo-showroom"><span>Show</span>room</div>
+    <div class="logo-desc">Área reservada a comerciais A2IT</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">&#128274; Acesso Comercial</div>
+    <div class="form-group">
+      <label>Utilizador</label>
+      <input type="text" id="username" placeholder="o seu utilizador" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Entrar</button>
+    <div class="error-msg" id="errorMsg">Utilizador ou password incorrectos.</div>
+  </div>
+
+  <div class="footer">
+    <strong>A2IT Technology</strong> · Uso interno<br>
+    Powered by <strong>IBM watsonx Orchestrate</strong>
+  </div>
+</div>
+
+<script>
+// Credenciais locais (sem backend — apenas para demo interna)
+const USERS = {
+  "a2it":     "showroom2026",
+  "comercial": "epal@demo",
+  "admin":    "a2it@ibm2026"
+};
+
+function doLogin() {
+  const user = document.getElementById('username').value.trim().toLowerCase();
+  const pass = document.getElementById('password').value;
+  const err  = document.getElementById('errorMsg');
+
+  if (USERS[user] && USERS[user] === pass) {
+    // Guardar sessão
+    sessionStorage.setItem('showroom_user', user);
+    sessionStorage.setItem('showroom_auth', 'true');
+    window.location.href = 'dashboard.html';
+  } else {
+    err.style.display = 'block';
+    document.getElementById('password').value = '';
+    document.getElementById('password').focus();
+  }
+}
+
+// Se já estiver autenticado, redirecionar
+if (sessionStorage.getItem('showroom_auth') === 'true') {
+  window.location.href = 'dashboard.html';
+}
+</script>
+</body>
+</html>
