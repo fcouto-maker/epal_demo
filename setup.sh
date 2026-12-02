@@ -50,10 +50,11 @@ cat > /opt/a2it-showroom/api/main.py << 'PYEOF'
 """
 A2IT Showroom — API Proxy para IBM watsonx Orchestrate
 """
-import os, json, time
-from fastapi import FastAPI, HTTPException
+import os
+import asyncio
+import time
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional
 import httpx
@@ -67,8 +68,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-WXO_URL   = "https://api.eu-de.watson-orchestrate.cloud.ibm.com/instances/39b5348f-fa46-4018-9506-957a31916cb1"
-AGENT_ID  = "ae8e1055-a7ff-4ad3-a8b8-10d8cd5ae561"
+WXO_URL    = "https://api.eu-de.watson-orchestrate.cloud.ibm.com/instances/39b5348f-fa46-4018-9506-957a31916cb1"
+AGENT_ID   = "ae8e1055-a7ff-4ad3-a8b8-10d8cd5ae561"
 IBM_APIKEY = os.getenv("IBM_API_KEY", "")
 
 _token_cache = {"token": None, "expiry": 0}
@@ -98,46 +99,58 @@ class ChatRequest(BaseModel):
 async def chat(req: ChatRequest):
     token = await get_token()
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    body = {"message": {"role": "user", "content": req.message}, "agent_id": AGENT_ID}
+    body = {
+        "message": {"role": "user", "content": req.message},
+        "agent_id": AGENT_ID
+    }
     if req.thread_id:
         body["thread_id"] = req.thread_id
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=90) as client:
         # Criar run
-        r = await client.post(f"{WXO_URL}/v1/orchestrate/runs", headers=headers, json=body, timeout=10)
+        r = await client.post(f"{WXO_URL}/v1/orchestrate/runs", headers=headers, json=body)
         r.raise_for_status()
         run = r.json()
-        run_id, thread_id = run["run_id"], run["thread_id"]
+        run_id = run["run_id"]
+        thread_id = run["thread_id"]
 
-        # Polling
+        # Polling (max 60 seg)
         for _ in range(40):
             await asyncio.sleep(1.5)
-            r = await client.get(f"{WXO_URL}/v1/orchestrate/runs/{run_id}", headers=headers, timeout=10)
+            r = await client.get(f"{WXO_URL}/v1/orchestrate/runs/{run_id}", headers=headers)
             r.raise_for_status()
             status = r.json().get("status", "").lower()
             if status in ("completed", "failed", "cancelled"):
                 break
 
         # Buscar mensagens
-        r = await client.get(f"{WXO_URL}/v1/orchestrate/threads/{thread_id}/messages", headers=headers, timeout=10)
+        r = await client.get(f"{WXO_URL}/v1/orchestrate/threads/{thread_id}/messages", headers=headers)
         r.raise_for_status()
         msgs = r.json()
-        assistant_msgs = sorted(
-            [m for m in msgs if m.get("role") == "assistant"],
-            key=lambda m: m.get("created_on", ""), reverse=True
-        )
-        reply = ""
-        if assistant_msgs:
-            content = assistant_msgs[0].get("content", [])
-            reply = " ".join(c.get("text", "") for c in content if c.get("response_type") == "text")
+
+    # msgs pode ser array directo ou objecto com chave
+    all_msgs = msgs if isinstance(msgs, list) else msgs.get("messages", msgs.get("data", []))
+    assistant_msgs = sorted(
+        [m for m in all_msgs if m.get("role") == "assistant"],
+        key=lambda m: m.get("created_on", ""),
+        reverse=True
+    )
+    reply = ""
+    if assistant_msgs:
+        content = assistant_msgs[0].get("content", [])
+        if isinstance(content, str):
+            reply = content
+        elif isinstance(content, list):
+            reply = " ".join(
+                c.get("text", "") for c in content
+                if c.get("response_type") == "text" or c.get("type") == "text"
+            )
 
     return {"reply": reply or "(sem resposta)", "thread_id": thread_id}
 
 @app.get("/api/health")
 async def health():
     return {"status": "ok", "service": "A2IT Showroom"}
-
-import asyncio
 PYEOF
 
 # --- 6. Systemd service ---
