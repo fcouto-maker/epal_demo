@@ -236,14 +236,10 @@
       <div class="sub">Estamos aqui para ajudar</div>
     </div>
   </div>
-  <div style="display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);">
-    <span style="font-size:10px;color:rgba(255,255,255,0.6);">por</span>
-    <span style="font-size:15px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#1E96D3;">A2<span style="color:#1E96D3;">it</span></span><span style="display:inline-block;width:7px;height:7px;background:#F5821F;border-radius:2px;margin-left:1px;vertical-align:super;"></span>
-    <span style="font-size:8px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.65);text-transform:uppercase;">Technology</span>
-    <span style="font-size:10px;color:rgba(255,255,255,0.4);">·</span>
-    <span style="font-size:10px;color:rgba(255,255,255,0.6);">IBM watsonx</span>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="font-size:11px;color:rgba(255,255,255,0.55);">por <strong style="font-size:14px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#1E96D3;">A2it</strong><sup style="color:#F5821F;font-size:9px;font-weight:900;">&#9632;</sup> <span style="font-size:9px;letter-spacing:1px;color:rgba(255,255,255,0.6);text-transform:uppercase;">Technology</span> &middot; <span style="color:rgba(255,255,255,0.5);">IBM watsonx</span></div>
+    <a href="index.html" class="nav-link">&#9654; Painel de Gestão</a>
   </div>
-  <a href="index.html" class="nav-link">&#9654; Painel de Gestão</a>
 </div>
 
 <!-- MAIN -->
@@ -384,14 +380,53 @@ function removeFile() {
 }
 
 function renderMarkdown(text) {
-  return text
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/^- (.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+  // Tabelas Markdown: | col | col | com linha separadora |---|---|
+  const lines = text.split('\n');
+  let html = '';
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    // Detectar linha de tabela
+    if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
+      // Verificar se a próxima linha é separador (|---|---|)
+      const nextLine = lines[i+1] || '';
+      const isSep = /^\|[\s\-|:]+\|$/.test(nextLine.trim());
+      if (isSep) {
+        // Cabeçalho
+        const headers = line.split('|').filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+        let table = '<table style="border-collapse:collapse;width:100%;margin:8px 0;font-size:13px;">';
+        table += '<thead><tr>' + headers.map(h => `<th style="border:1px solid #dde3ea;padding:6px 10px;background:#f0f4f8;text-align:left;">${h.trim()}</th>`).join('') + '</tr></thead><tbody>';
+        i += 2; // saltar cabeçalho + separador
+        while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+          const cells = lines[i].split('|').filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+          table += '<tr>' + cells.map(c => `<td style="border:1px solid #dde3ea;padding:6px 10px;">${formatInline(c.trim())}</td>`).join('') + '</tr>';
+          i++;
+        }
+        table += '</tbody></table>';
+        html += table;
+        continue;
+      }
+    }
+    html += formatLine(line) + '\n';
+    i++;
+  }
+  // Agrupar linhas em parágrafos
+  return html
     .replace(/\n{2,}/g, '</p><p>')
     .replace(/\n/g, '<br>')
-    .replace(/^(.+)$/, '<p>$1</p>');
+    .replace(/^(.+)/, '<p>$1</p>');
+}
+
+function formatInline(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>');
+}
+
+function formatLine(line) {
+  // Listas
+  if (/^[-*] (.+)/.test(line)) return '<li>' + formatInline(line.replace(/^[-*] /, '')) + '</li>';
+  return formatInline(line);
 }
 
 function appendMessage(role, text) {
