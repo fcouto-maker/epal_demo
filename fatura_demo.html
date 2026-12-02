@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Fatura EPAL 202611-001 — Ana Margarida Ferreira</title>
+<style>
+  @media print {
+    .no-print { display: none !important; }
+    body { margin: 0; }
+    .page { box-shadow: none; margin: 0; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 13px; background: #e8e8e8; color: #1a1a1a; }
+  .no-print {
+    background: #1B4B8A; color: #fff; text-align: center;
+    padding: 12px; font-size: 14px;
+  }
+  .no-print button {
+    background: #fff; color: #1B4B8A; border: none;
+    padding: 8px 20px; border-radius: 4px; font-weight: 700;
+    cursor: pointer; margin-left: 12px; font-size: 13px;
+  }
+  .page {
+    width: 210mm; min-height: 297mm;
+    margin: 16px auto; background: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,.2);
+    padding: 12mm 14mm;
+  }
+
+  /* HEADER */
+  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #134679; padding-bottom: 10px; margin-bottom: 14px; }
+  .header-logo { display: flex; flex-direction: column; }
+  .logo-epal { font-size: 28px; font-weight: 900; color: #134679; letter-spacing: -1px; }
+  .logo-sub { font-size: 9px; color: #666; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .header-doc { text-align: right; }
+  .header-doc .doc-title { font-size: 18px; font-weight: 700; color: #134679; }
+  .header-doc .doc-num { font-size: 11px; color: #666; margin-top: 2px; }
+  .header-doc .doc-period { font-size: 11px; color: #444; margin-top: 1px; }
+
+  /* CLIENT BOX */
+  .client-section { display: flex; gap: 16px; margin-bottom: 14px; }
+  .client-box { flex: 1; border: 1px solid #ddd; border-radius: 4px; padding: 10px 12px; }
+  .client-box h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #888; margin-bottom: 6px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .client-box p { font-size: 12px; line-height: 1.7; color: #333; }
+  .client-box strong { color: #1a1a1a; }
+  .codigo-cliente { background: #f0f4f8; border: 1px solid #c8d8e8; border-radius: 4px; padding: 8px 14px; text-align: center; min-width: 130px; }
+  .codigo-cliente .label { font-size: 9px; text-transform: uppercase; letter-spacing: .5px; color: #888; }
+  .codigo-cliente .value { font-size: 22px; font-weight: 900; color: #134679; letter-spacing: 1px; margin-top: 3px; }
+
+  /* CONSUMO */
+  .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #134679; border-bottom: 2px solid #134679; padding-bottom: 4px; margin: 14px 0 8px; }
+  .consumo-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .consumo-card { flex: 1; border: 1px solid #e0e0e0; border-radius: 4px; padding: 8px 12px; }
+  .consumo-card .c-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .3px; }
+  .consumo-card .c-value { font-size: 18px; font-weight: 700; color: #134679; margin-top: 2px; }
+  .consumo-card .c-unit { font-size: 11px; color: #666; }
+
+  /* TABELA DE DETALHE */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th { background: #134679; color: #fff; padding: 7px 10px; text-align: left; font-size: 11px; font-weight: 700; }
+  thead th:last-child { text-align: right; }
+  tbody tr:nth-child(even) { background: #f8f9fb; }
+  tbody td { padding: 7px 10px; border-bottom: 1px solid #eee; }
+  tbody td:last-child { text-align: right; font-weight: 600; }
+  .subtotal-row td { background: #f0f4f8; font-weight: 700; border-top: 2px solid #c8d8e8; }
+  .iva-row td { font-size: 11px; color: #666; }
+  .total-row td { background: #134679; color: #fff; font-weight: 700; font-size: 14px; border-top: none; }
+
+  /* PAGAMENTO */
+  .payment-section { display: flex; gap: 16px; margin-top: 14px; }
+  .mb-box { flex: 1; background: #f0f4f8; border: 2px solid #134679; border-radius: 6px; padding: 12px 16px; }
+  .mb-box h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #134679; font-weight: 700; margin-bottom: 8px; }
+  .mb-row { display: flex; gap: 20px; }
+  .mb-field { }
+  .mb-field .mb-label { font-size: 9px; text-transform: uppercase; letter-spacing: .5px; color: #888; }
+  .mb-field .mb-value { font-size: 16px; font-weight: 900; color: #134679; letter-spacing: 1px; margin-top: 2px; }
+  .estado-box { flex: 0 0 auto; border: 2px solid #2a9d5c; border-radius: 6px; padding: 12px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .estado-badge { background: #2a9d5c; color: #fff; font-size: 13px; font-weight: 700; padding: 5px 14px; border-radius: 20px; }
+
+  /* FOOTER */
+  .fatura-footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; font-size: 10px; color: #999; }
+  .fatura-footer a { color: #134679; }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <strong>Fatura fictícia para demo — EPAL x IBM watsonx</strong>
+  <button onclick="window.print()">🖨️ Guardar como PDF (Ctrl+P)</button>
+  &nbsp;
+  <a href="cliente.html" style="color:#fff;font-size:12px;">← Voltar ao Assistente</a>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <div class="logo-epal">EPAL</div>
+      <div class="logo-sub">Empresa Portuguesa das Águas Livres, S.A.</div>
+      <div style="font-size:10px;color:#666;margin-top:6px;">Rua do Século, 12 — 1200-433 Lisboa</div>
+      <div style="font-size:10px;color:#666;">NIF: 500 920 884 &nbsp;|&nbsp; www.epal.pt</div>
+    </div>
+    <div class="header-doc">
+      <div class="doc-title">FATURA / RECIBO</div>
+      <div class="doc-num">N.º 202611-001</div>
+      <div class="doc-period">Período: 14 Out 2026 a 12 Nov 2026</div>
+      <div style="font-size:11px;color:#444;margin-top:4px;">Emissão: 01/11/2026 &nbsp;|&nbsp; Vencimento: 01/12/2026</div>
+    </div>
+  </div>
+
+  <!-- CLIENT + CÓDIGO -->
+  <div class="client-section">
+    <div class="client-box">
+      <h3>Dados do Cliente</h3>
+      <p>
+        <strong>Ana Margarida Ferreira</strong><br>
+        Rua Augusta, 142, 2.º Dto<br>
+        1100-053 Lisboa<br>
+        NIF: 123 456 789<br>
+        Tel: 912 345 678
+      </p>
+    </div>
+    <div class="client-box">
+      <h3>Local de Fornecimento</h3>
+      <p>
+        Rua Augusta, 142, 2.º Dto<br>
+        1100-053 Lisboa — Baixa<br><br>
+        <strong>Contador:</strong> C-00123456<br>
+        <strong>Tarifa:</strong> Doméstica Escalão 2
+      </p>
+    </div>
+    <div class="codigo-cliente">
+      <div class="label">Código de Cliente</div>
+      <div class="value">29612001</div>
+    </div>
+  </div>
+
+  <!-- CONSUMO -->
+  <div class="section-title">Registo de Consumo</div>
+  <div class="consumo-row">
+    <div class="consumo-card">
+      <div class="c-label">Leitura Anterior</div>
+      <div class="c-value">1 834 <span class="c-unit">m³</span></div>
+      <div style="font-size:10px;color:#999;margin-top:2px;">14/10/2026</div>
+    </div>
+    <div class="consumo-card">
+      <div class="c-label">Leitura Actual</div>
+      <div class="c-value">1 847 <span class="c-unit">m³</span></div>
+      <div style="font-size:10px;color:#999;margin-top:2px;">12/11/2026 (estimativa)</div>
+    </div>
+    <div class="consumo-card" style="background:#eef3fb;border-color:#c8d8e8;">
+      <div class="c-label">Consumo do Período</div>
+      <div class="c-value" style="color:#134679;">12,4 <span class="c-unit">m³</span></div>
+      <div style="font-size:10px;color:#666;margin-top:2px;">Média anual: 12,1 m³/mês</div>
+    </div>
+  </div>
+
+  <!-- DETALHE -->
+  <div class="section-title">Detalhe da Fatura</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:50%">Descrição</th>
+        <th>Entidade</th>
+        <th>Qtd / Base</th>
+        <th>Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Abastecimento de Água</strong><br><span style="font-size:10px;color:#666;">12,4 m³ × 1,131 €/m³ (Escalão 2)</span></td>
+        <td>EPAL</td>
+        <td>12,4 m³</td>
+        <td>14,03 €</td>
+      </tr>
+      <tr>
+        <td><strong>Saneamento</strong><br><span style="font-size:10px;color:#666;">Tratamento de águas residuais</span></td>
+        <td>CML Lisboa</td>
+        <td>12,4 m³</td>
+        <td>8,58 €</td>
+      </tr>
+      <tr>
+        <td><strong>Resíduos Urbanos</strong><br><span style="font-size:10px;color:#666;">Recolha e tratamento de resíduos domésticos</span></td>
+        <td>CML Lisboa</td>
+        <td>—</td>
+        <td>2,86 €</td>
+      </tr>
+      <tr>
+        <td><strong>Taxa ERSAR</strong><br><span style="font-size:10px;color:#666;">Entidade Reguladora dos Serviços de Águas e Resíduos</span></td>
+        <td>ERSAR</td>
+        <td>—</td>
+        <td>0,86 €</td>
+      </tr>
+      <tr class="subtotal-row">
+        <td colspan="3"><strong>Subtotal (sem IVA)</strong></td>
+        <td><strong>26,33 €</strong></td>
+      </tr>
+      <tr class="iva-row">
+        <td colspan="3">IVA 6%</td>
+        <td>2,27 €</td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="3"><strong>TOTAL A PAGAR</strong></td>
+        <td><strong>28,60 €</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- PAGAMENTO -->
+  <div class="section-title">Forma de Pagamento</div>
+  <div class="payment-section">
+    <div class="mb-box">
+      <h3>&#127968; Multibanco / MB Way</h3>
+      <div class="mb-row">
+        <div class="mb-field">
+          <div class="mb-label">Entidade</div>
+          <div class="mb-value">20811</div>
+        </div>
+        <div class="mb-field">
+          <div class="mb-label">Referência</div>
+          <div class="mb-value">740 230 001</div>
+        </div>
+        <div class="mb-field">
+          <div class="mb-label">Montante</div>
+          <div class="mb-value">28,60 €</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:#888;margin-top:8px;">Válido até 01/12/2026 &nbsp;|&nbsp; Pode também pagar em epal.pt ou na rede CTT</div>
+    </div>
+    <div class="estado-box">
+      <div style="font-size:10px;color:#2a9d5c;text-transform:uppercase;letter-spacing:.5px;">Estado</div>
+      <div class="estado-badge">✓ PAGA</div>
+      <div style="font-size:10px;color:#666;margin-top:4px;">28/11/2026</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="fatura-footer">
+    <div>EPAL — Empresa Portuguesa das Águas Livres, S.A. &nbsp;|&nbsp; NIF: 500 920 884 &nbsp;|&nbsp; <a href="#">www.epal.pt</a></div>
+    <div>Linha de Apoio ao Cliente: <strong>213 221 111</strong> &nbsp;|&nbsp; Avarias 24h: <strong>800 222 425</strong></div>
+  </div>
+
+</div>
+</body>
+</html>
