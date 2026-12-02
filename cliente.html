@@ -294,11 +294,11 @@
   <!-- CHAT PANEL -->
   <div class="chat-panel">
     <div class="chat-messages" id="chatMessages">
-      <!-- Mensagem de boas-vindas -->
+      <!-- Mensagem de boas-vindas — saudação dinâmica -->
       <div class="msg bot">
         <div class="msg-avatar">&#128167;</div>
         <div class="msg-bubble">
-          <strong>Bom dia!</strong> Sou o Assistente Virtual da EPAL.<br><br>
+          <strong id="saudacao-inicial"></strong> Sou o Assistente Virtual da EPAL.<br><br>
           Estou aqui para o ajudar com faturas, consumos, avarias e muito mais.<br><br>
           Para começar, pode indicar-me o seu <strong>Código de Cliente</strong> (8 dígitos no canto superior direito da sua fatura)?
         </div>
@@ -334,6 +334,13 @@
 </div>
 
 <script>
+// Saudação dinâmica por hora
+(function() {
+  const h = new Date().getHours();
+  const s = h >= 6 && h < 12 ? 'Bom dia!' : h >= 12 && h < 20 ? 'Boa tarde!' : 'Boa noite!';
+  document.getElementById('saudacao-inicial').textContent = s;
+})();
+
 const PROXY_URL = 'https://epal-demo-proxy.fcouto.workers.dev';
 let threadId = null;
 let isLoading = false;
